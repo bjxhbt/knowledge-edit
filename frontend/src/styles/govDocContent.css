@@ -1,0 +1,200 @@
+/*
+ * Shared government document content styles.
+ * Apply class "gov-doc-content" to any container rendering gov document HTML.
+ * Fonts are loaded globally via fonts.css.
+ *
+ * GB/T 9704-2012:
+ *   h1: 长城小标宋体A 二号(22pt) 居中 — CSS counter auto-numbered
+ *   h2: 黑体 三号(16pt) — auto "一、二、三、"
+ *   h3: 楷体_GB2312 三号(16pt) — auto "（一）（二）（三）"
+ *   h4: 仿宋_GB2312 三号(16pt) — auto "1. 2. 3."
+ *   h5: 仿宋_GB2312 三号(16pt) — auto "（1）（2）（3）"
+ *   p:  仿宋_GB2312 三号(16pt) 首行缩进2em
+ *   line-height: 28pt
+ */
+
+.gov-doc-content {
+  counter-reset: gov-h2 gov-h3 gov-h4 gov-h5;
+  font-family: '仿宋_GB2312', 'FangSong_GB2312', '仿宋', serif;
+  font-size: 16pt;
+  line-height: 28pt;
+}
+
+/* ── h1 正文标题 ── */
+.gov-doc-content h1 {
+  font-family: '长城小标宋体A', '宋体', 'SimSun', serif;
+  font-size: 22pt;
+  text-align: center;
+  text-indent: 0;
+  line-height: 28pt;
+  font-weight: normal;
+  margin: 0;
+  padding: 0;
+}
+
+/* ── h2 一级标题（黑体 + 计数器） ── */
+.gov-doc-content h2 {
+  font-family: '黑体', 'SimHei', sans-serif;
+  font-size: 16pt;
+  text-indent: 0;
+  line-height: 28pt;
+  font-weight: normal;
+  margin: 0;
+  padding: 0;
+  counter-increment: gov-h2;
+  counter-reset: gov-h3 gov-h4 gov-h5;
+}
+.gov-doc-content h2::before {
+  content: counter(gov-h2, cjk-ideographic) '、';
+}
+
+/* ── h3 二级标题（楷体 + 计数器） ── */
+.gov-doc-content h3 {
+  font-family: '楷体_GB2312', 'KaiTi_GB2312', '楷体', serif;
+  font-size: 16pt;
+  text-indent: 0;
+  line-height: 28pt;
+  font-weight: normal;
+  margin: 0;
+  padding: 0;
+  counter-increment: gov-h3;
+  counter-reset: gov-h4 gov-h5;
+}
+.gov-doc-content h3::before {
+  content: '（' counter(gov-h3, cjk-ideographic) '）';
+}
+
+/* ── h4 三级标题（仿宋 + 计数器） ── */
+.gov-doc-content h4 {
+  font-family: '仿宋_GB2312', 'FangSong_GB2312', '仿宋', serif;
+  font-size: 16pt;
+  text-indent: 0;
+  line-height: 28pt;
+  font-weight: normal;
+  margin: 0;
+  padding: 0;
+  counter-increment: gov-h4;
+  counter-reset: gov-h5;
+}
+.gov-doc-content h4::before {
+  content: counter(gov-h4) '.';
+}
+
+/* ── h5 四级标题（仿宋 + 计数器） ── */
+.gov-doc-content h5 {
+  font-family: '仿宋_GB2312', 'FangSong_GB2312', '仿宋', serif;
+  font-size: 16pt;
+  text-indent: 0;
+  line-height: 28pt;
+  font-weight: normal;
+  margin: 0;
+  padding: 0;
+  counter-increment: gov-h5;
+}
+.gov-doc-content h5::before {
+  content: '（' counter(gov-h5) '）';
+}
+
+/* ── 继续编号模式：上级标题不重置下级计数器 ── */
+.gov-doc-content.continue-numbering h2 {
+  counter-reset: none;
+}
+.gov-doc-content.continue-numbering h3 {
+  counter-reset: none;
+}
+.gov-doc-content.continue-numbering h4 {
+  counter-reset: none;
+}
+
+/* ── 正文段落 ── */
+.gov-doc-content p {
+  font-family: '仿宋_GB2312', 'FangSong_GB2312', '仿宋', serif;
+  font-size: 16pt;
+  line-height: 28pt;
+  text-indent: 2em;
+  font-weight: normal;
+  margin: 0;
+  padding: 0;
+}
+
+/* 表格单元格内段落顶格：正文首行缩进不进表格（对齐 WPS） */
+.gov-doc-content td p,
+.gov-doc-content th p {
+  text-indent: 0;
+}
+
+/* ── 列表 ── */
+.gov-doc-content li {
+  font-family: '仿宋_GB2312', 'FangSong_GB2312', '仿宋', serif;
+  font-size: 16pt;
+  line-height: 28pt;
+}
+
+/* 列表项内层段落跟随 li 的字体字号/行距——导入文档把字体字号写在 li
+   内联上（li 节点属性），p 基底（仿宋 16pt）若直接命中内层 p 会压过
+   继承，列表文字整体回落 GB 默认（与 li 内联不一致） */
+.gov-doc-content li > p {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  text-indent: 0;
+}
+
+/*
+ * Variant: "no-counter" — for AI-generated content where heading text
+ * already includes numbering (e.g. "一、背景"). Suppresses ::before.
+ */
+.gov-doc-content.no-counter h2::before,
+.gov-doc-content.no-counter h3::before,
+.gov-doc-content.no-counter h4::before,
+.gov-doc-content.no-counter h5::before {
+  content: none;
+}
+
+/* ── 多级列表（公文式 一、（一）、1.、（1））：挂在顶层 ol 的 gov-ml 类上，
+      结构是真列表（Tab 调层级、docx 导出为 Word 多级编号），编号是渲染层 ── */
+.gov-doc-content ol.gov-ml {
+  /* !important 压过存量文档的内联 list-style-type（此前套用列表样式留下） */
+  list-style-type: none !important;
+}
+.gov-doc-content ol.gov-ml ol {
+  list-style-type: none !important;
+}
+/* 计数器递增写在元素本身（与标题编号体系同构——写在 ::before 上时
+   ProseMirror 分页 li 的作用域处理会让每条从 1 重计） */
+.gov-doc-content ol.gov-ml > li {
+  position: relative;
+  counter-increment: gml-l1;
+  counter-reset: gml-l2 gml-l3 gml-l4;
+}
+.gov-doc-content ol.gov-ml > li::before {
+  content: counter(gml-l1, cjk-ideographic) '、';
+  position: absolute;
+  left: -1.8em;
+}
+.gov-doc-content ol.gov-ml ol > li {
+  counter-increment: gml-l2;
+  counter-reset: gml-l3 gml-l4;
+}
+.gov-doc-content ol.gov-ml ol > li::before {
+  content: '（' counter(gml-l2, cjk-ideographic) '）';
+  position: absolute;
+  left: -2.2em;
+}
+.gov-doc-content ol.gov-ml ol ol > li {
+  counter-increment: gml-l3;
+  counter-reset: gml-l4;
+}
+.gov-doc-content ol.gov-ml ol ol > li::before {
+  content: counter(gml-l3) '.';
+  position: absolute;
+  left: -1.4em;
+}
+.gov-doc-content ol.gov-ml ol ol ol > li {
+  counter-increment: gml-l4;
+}
+.gov-doc-content ol.gov-ml ol ol ol > li::before {
+  content: '（' counter(gml-l4) '）';
+  position: absolute;
+  left: -2.2em;
+}

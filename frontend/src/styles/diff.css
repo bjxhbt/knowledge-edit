@@ -1,0 +1,180 @@
+/* ---- Change Tracking Diff Styles ---- */
+
+/* Insert: green background + left border */
+.gov-diff-insert {
+  background: #dcfce7;
+  border-left: 3px solid var(--color-success, #2d9d4e);
+  padding: 2px 8px;
+  margin: 2px 0;
+  border-radius: 0 var(--radius-sm, 4px) var(--radius-sm, 4px) 0;
+}
+
+/* Delete: red background + strikethrough */
+.gov-diff-delete {
+  background: #fef2f2;
+  border-left: 3px solid var(--color-error, #d43b3b);
+  padding: 2px 8px;
+  margin: 2px 0;
+  border-radius: 0 var(--radius-sm, 4px) var(--radius-sm, 4px) 0;
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+/* Replace: yellow/orange background */
+.gov-diff-replace {
+  background: #fffbeb;
+  border-left: 3px solid var(--color-warning, #d4880f);
+  padding: 2px 8px;
+  margin: 2px 0;
+  border-radius: 0 var(--radius-sm, 4px) var(--radius-sm, 4px) 0;
+}
+
+/* Inline diff markers */
+.gov-diff-old {
+  background: #fecaca;
+  text-decoration: line-through;
+  color: var(--color-danger-text, #b42828);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.gov-diff-new {
+  background: #bbf7d0;
+  color: var(--color-success-text, #167044);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* Change action buttons */
+.gov-diff-actions {
+  display: inline-flex;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.gov-diff-actions > * + * {
+  margin-left: 4px;
+}
+
+.gov-diff-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 4px;
+  background: var(--color-surface, #fff);
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 150ms ease;
+  padding: 0;
+}
+
+.gov-diff-btn:hover {
+  border-color: var(--color-primary, #2c73c3);
+}
+
+.gov-diff-btn-accept {
+  color: var(--color-success, #2d9d4e);
+}
+
+.gov-diff-btn-accept:hover {
+  background: #dcfce7;
+  border-color: var(--color-success, #2d9d4e);
+}
+
+.gov-diff-btn-reject {
+  color: var(--color-error, #d43b3b);
+}
+
+.gov-diff-btn-reject:hover {
+  background: #fef2f2;
+  border-color: var(--color-error, #d43b3b);
+}
+
+/* Accepted/rejected states */
+.gov-diff-insert.gov-diff-accepted {
+  background: #e8f5e9;
+  border-left-color: var(--color-success);
+}
+
+.gov-diff-delete.gov-diff-accepted {
+  display: none;
+}
+
+.gov-diff-replace.gov-diff-accepted .gov-diff-old {
+  display: none;
+}
+
+.gov-diff-replace.gov-diff-accepted {
+  background: #e8f5e9;
+  border-left-color: var(--color-success);
+}
+
+.gov-diff-insert.gov-diff-rejected {
+  display: none;
+}
+
+.gov-diff-delete.gov-diff-rejected {
+  background: transparent;
+  text-decoration: none;
+  border-left-color: var(--color-text-placeholder);
+}
+
+.gov-diff-replace.gov-diff-rejected .gov-diff-new {
+  display: none;
+}
+
+.gov-diff-replace.gov-diff-rejected .gov-diff-old {
+  text-decoration: none;
+  background: transparent;
+  color: inherit;
+}
+
+.gov-diff-replace.gov-diff-rejected {
+  background: transparent;
+  border-left-color: var(--color-text-placeholder);
+}
+
+/* Hide action buttons for decided changes */
+.gov-diff-accepted .gov-diff-actions,
+.gov-diff-rejected .gov-diff-actions {
+  display: none;
+}
+
+/* Diff toolbar */
+.gov-diff-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--color-surface, #fff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 6px);
+  margin-bottom: 12px;
+  font-size: var(--font-size-sm, 13px);
+}
+
+.gov-diff-toolbar > * + * {
+  margin-left: 12px;
+}
+
+.gov-diff-toolbar .stat {
+  color: var(--color-text-secondary, #5a6a7e);
+}
+
+.gov-diff-toolbar .stat-insert {
+  color: var(--color-success-text, #167044);
+}
+
+.gov-diff-toolbar .stat-delete {
+  color: var(--color-danger-text, #b42828);
+}
+
+.gov-diff-toolbar .stat-replace {
+  color: var(--color-warning-text, #9a6200);
+}
+
+.gov-diff-toolbar .spacer {
+  flex: 1;
+}

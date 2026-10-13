@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+# 前端：staged vue/ts/js 走 eslint --fix + prettier（error 挡提交，warning 不挡）
+(cd frontend && npx lint-staged) || exit 1
+
+# 后端：staged py 文件过 ruff（规则基线见 backend/pyproject [tool.ruff]，
+# 全仓已归零——新代码不得再欠；本地无 ruff 时提示跳过，不挡提交）
+# 路径转成 backend/ 目录相对（ruff 在 backend cwd 下跑，仓库根相对路径会 E902）
+staged_py=$(git diff --cached --name-only --diff-filter=ACMR | grep '^backend/.*\.py$' | sed 's|^backend/||' || true)
+if [ -n "$staged_py" ]; then
+  if [ -x backend/.venv/Scripts/ruff.exe ]; then
+    (cd backend && .venv/Scripts/ruff.exe check $staged_py) || exit 1
+  elif command -v ruff >/dev/null 2>&1; then
+    (cd backend && ruff check $staged_py) || exit 1
+  else
+    echo "pre-commit: ruff 未安装，跳过 Python 检查（cd backend && uv sync --extra dev 安装）"
+  fi
+fi

@@ -1,0 +1,58 @@
+# 信恒知枢 社区版部署编排
+# 用法：docker compose -f docker/docker-compose.community.yml up -d --build
+#
+# 说明：
+# - 前端镜像内完成构建（npm run build:community），nginx 提供 SPA 服务并反代后端 API；
+# - 后端镜像不装 OFD 依赖组（OFD_EXTRA 为空）；PDF 导出走 Chromium 渲染，镜像内已含；
+# - 首次启动后执行管理员初始化：
+#     docker compose -f docker/docker-compose.community.yml exec backend python scripts/create_admin.py
+# - 社区版不含协同/知识库/嵌入：无 realtime、chromadb 服务，无对外嵌入端点。
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: zhishu
+      POSTGRES_PASSWORD: zhishu_password   # 部署时务必修改（与 backend DATABASE_URL 同步改）
+      POSTGRES_DB: zhishu
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zhishu -d zhishu"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  backend:
+    build:
+      context: ../backend
+      args:
+        OFD_EXTRA: ""
+    env_file: ../backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://zhishu:zhishu_password@postgres:5432/zhishu
+      PORT: 8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/frontend.Dockerfile
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:

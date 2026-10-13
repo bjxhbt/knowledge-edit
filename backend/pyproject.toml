@@ -1,0 +1,61 @@
+[project]
+name = "ai-gov-assistant"
+version = "0.1.0"
+description = "AI-powered government document assistant"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "sqlalchemy[asyncio]>=2.0.40",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "PyJWT>=2.10.0",
+    "bcrypt>=4.0.0",
+    "httpx>=0.28.0",
+    "python-multipart>=0.0.18",
+    "python-docx>=1.1.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=5.0.0",
+    "chromadb-client>=0.5.0",
+    "aiofiles>=24.1.0",
+    "Pillow>=10.0.0",
+    "openpyxl>=3.1.0",
+    "xlrd>=1.2,<2",
+    "gmssl>=3.2.2",
+    # 打印导出（PDF）：Chromium 渲染
+    "playwright>=1.40.0",
+    # 混合检索关键词路：jieba 中文分词（应用层预分词落 PG，不依赖数据库中文扩展）
+    "jieba>=0.42.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.28.0",
+    "ruff>=0.8.0",
+]
+# OFD 导出（GB/T 33190）：PyMuPDF 为 AGPL 双许可，社区版不装此组（导出端点自动 501），
+# 企业版/内部部署安装：uv sync --extra ofd（镜像构建见 Dockerfile）
+ofd = [
+    "easyofd",
+    "PyMuPDF>=1.24.0",
+    "fonttools>=4.50.0",
+    "skia-pathops>=0.8.0",
+]
+
+[tool.ruff]
+# 20261008 清单工程化项：ruff 基线（pre-commit 查 staged py 文件）。
+# 剔除的 E7 组均为存量风格债（真值比较/单字母名/导入位置等），语义类
+# （F 未用导入/未用变量/未定义名等）保留——新增代码不得再欠。
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E712", "E741", "E402", "E702", "E731", "E711"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]

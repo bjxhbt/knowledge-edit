@@ -1,0 +1,68 @@
+# 统一行尾：默认所有文本文件使用 LF，提交到仓库的格式与平台无关
+# Windows 本地 checkout 会根据 core.autocrlf 设置自动转换，不影响开发
+* text=auto eol=lf
+
+# ============================================================================
+# 明确声明为文本的文件类型（强制 LF）
+# ============================================================================
+*.py      text eol=lf
+*.ts      text eol=lf
+*.tsx     text eol=lf
+*.js      text eol=lf
+*.jsx     text eol=lf
+*.vue     text eol=lf
+*.json    text eol=lf
+*.html    text eol=lf
+*.css     text eol=lf
+*.scss    text eol=lf
+*.less    text eol=lf
+*.md      text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+*.toml    text eol=lf
+*.cfg     text eol=lf
+*.ini     text eol=lf
+*.env     text eol=lf
+*.sh      text eol=lf
+Dockerfile text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# ============================================================================
+# Windows 专用脚本（保留 CRLF，否则 cmd/powershell 可能执行异常）
+# ============================================================================
+*.bat     text eol=crlf
+*.cmd     text eol=crlf
+*.ps1     text eol=crlf
+
+# ============================================================================
+# 二进制文件（不做行尾转换，也不做 diff 文本化）
+# ============================================================================
+*.ttf     binary
+*.ttc     binary
+*.otf     binary
+*.woff    binary
+*.woff2   binary
+*.eot     binary
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.webp    binary
+*.svg     text eol=lf
+*.pdf     binary
+*.zip     binary
+*.rar     binary
+*.7z      binary
+*.gz      binary
+*.tar     binary
+*.docx    binary
+*.doc     binary
+*.xlsx    binary
+*.xls     binary
+*.pptx    binary
+*.ppt     binary
+*.db      binary
+*.sqlite  binary
+*.sqlite3 binary

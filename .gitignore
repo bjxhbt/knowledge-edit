@@ -1,0 +1,236 @@
+# ============================================================================
+# 通用 / 操作系统
+# ============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# ============================================================================
+# IDE / 编辑器
+# ============================================================================
+.idea/
+.vscode/
+!.vscode/settings.json.example
+.qoder/
+.trae/
+.trellis/
+.zcode/
+*.iml
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ============================================================================
+# 日志 / 临时文件
+# ============================================================================
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+
+# 其他项目临时文件
+*.xls
+*.xlsx
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.csv
+*.txt
+
+# ============================================================================
+# 环境变量 / 密钥（严禁提交）
+# ============================================================================
+.env
+.env.local
+.env.*.local
+# 后端 / Docker 环境配置含密钥（库密码 / JWT / SSO / 共享密钥），严禁提交；
+# 前端 frontend/.env.* 是构建配置（仅 VITE_* 公开值，无密钥）需提交
+backend/.env.*
+docker/.env.*
+# 脱敏配置模板纳入版本控制（.example 不含真实密钥）
+!backend/.env.example
+!backend/.env.*.example
+!docker/.env.*.example
+*.pem
+*.key
+secrets/
+
+# ============================================================================
+# 后端 Python
+# ============================================================================
+# 虚拟环境
+backend/.venv/
+backend/venv/
+backend/env/
+.venv/
+venv/
+
+# 字节码 / 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 打包产物
+frontend/build/
+frontend/dist/
+frontend/kht/
+frontend/kht-prod/
+frontend/kht-prod2/
+frontend/kht-xhbt*
+frontend/ai-gov-assistant/
+frontend/*.egg-info/
+frontend/ai_gov_assistant.egg-info/
+*.egg-info/
+*.egg
+
+# 测试 / 覆盖率
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+
+# mypy / ruff / 类型检查
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pytype/
+
+# Alembic 本地产物（保留迁移脚本本身）
+# backend/alembic/versions/*.pyc
+
+# 数据库 / 本地数据
+*.db
+*.sqlite
+*.sqlite3
+backend/app.db
+backend/data/
+backend/uploads/
+backend/storage/
+.codegraph/
+
+# 导出 / 生成的文档产物
+backend/app/templates/docx/generated/
+backend/exports/
+*.tar
+
+# ============================================================================
+# 前端 Node / Vue / Vite
+# ============================================================================
+# 依赖
+frontend/node_modules/
+node_modules/
+.pnp/
+.pnp.js
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+
+# 构建产物
+frontend/dist/
+frontend/dist-ssr/
+frontend/.vite/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# 本地缓存
+.eslintcache
+.stylelintcache
+.parcel-cache/
+
+# 测试覆盖率
+frontend/coverage/
+
+# 本地运行日志
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+lerna-debug.log*
+
+# ============================================================================
+# 纠错模型（权重文件 ~400MB，不纳入 git）
+# ============================================================================
+macbert4mdcspell_v3/
+macbert4mdcspell_v3.zip
+
+# ============================================================================
+# Docker / 本地数据卷
+# ============================================================================
+docker/data/
+docker/volumes/
+docker/xinference-data/
+docker/xinference-models/
+docker/*.local.yml
+
+# ============================================================================
+# 其他本地产物
+# ============================================================================
+# 启动脚本产生的运行时文件
+*.pid
+*.lock
+# 依赖锁文件是构建可复现的前提，必须入库（*.lock 规则本意只挡运行时锁）
+!/backend/uv.lock
+
+# 本地测试素材
+sample/
+samples-local/
+gui-test-screenshots/
+
+# ============================================================================
+# AI 编码助手工具目录 / 分页调试页
+# ============================================================================
+.reasonix/
+.mimosa/
+frontend/browser-smoke.html
+frontend/pagination-harness.html
+
+# ============================================================================
+# 大文件 / 字体压缩包（TTF/TTC/OTF 保留，zip 源包不提交）
+# ============================================================================
+frontend/src/assets/fonts/**/*.zip
+frontend/src/assets/fonts/**/*.rar
+frontend/src/assets/fonts/**/*.7z
+
+# 示例对接方系统运行数据（文档库/图片/凭据配置，不入库）
+examples/partner-demo/data/
+
+# ============================================================================
+# 文档中台联调运行产物（场景导出/文档内容备份，不入库）
+# ============================================================================
+backend/_matrix_out/
+backend/_docassist_doc317_backup.json
+backend/tests/_adversarial_cases/
+backend/tests/_matrix_out/
+
+# ============================================================================
+# AI 工具本地产物（impeccable 审查产物，不入库）
+# ============================================================================
+.impeccable/
+backend/_kk_preview_test/
+
+# ============================================================================
+# 调试/审计脚本与运行垃圾（约定：下划线前缀 = 本地手动运行，不入库）
+# 正式留存的审计脚本在 backend/tests/_*.py（仅该目录的下划线脚本入库）
+# ============================================================================
+/_*.py
+/backend/_*.py
+/_dbg_*.log
+/_docx_dump.txt
+/console_test.xlsx
+
+/dist/

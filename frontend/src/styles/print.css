@@ -1,0 +1,49 @@
+@media print {
+  /* Hide all navigation, toolbars, sidebars.
+     .tb-ribbon = WPS 式功能区（GovTiptapEditor/SheetRibbon 共用），
+     .status-bar = EditorStatusBar 根类（旧 .editor-status-bar 选择器已随组件改名失效） */
+  .layout-aside,
+  .layout-footer,
+  .layout-header,
+  .tb-ribbon,
+  .editor-toolbar-bar,
+  .status-bar,
+  .gen-sidebar,
+  .page-toolbar,
+  .history-bar,
+  .result-toolbar,
+  .compare-action,
+  .compare-body,
+  .gen-form-wrapper,
+  .assistant-panel,
+  .outline-panel,
+  .shortcut-hint,
+  .version-history,
+  .document-list-panel,
+  .embed-empty-note,
+  .embed-mask {
+    display: none !important;
+  }
+
+  /* Reset main content area */
+  .layout-main,
+  .gen-main,
+  .compare-result,
+  .gen-result-section,
+  .embed-page,
+  .embed-workspace {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Paper should fill the page */
+  .gen-paper,
+  .merge-view,
+  .gov-editor-page {
+    box-shadow: none !important;
+    margin: 0 !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+}

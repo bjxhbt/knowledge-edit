@@ -1,0 +1,789 @@
+.gov-tiptap-wrapper {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  min-height: 0;
+}
+/* 工具栏下方的内容行：滚动区 + 右侧栏（rail 插槽）同排 */
+.gov-tiptap-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* 工具栏下拉激活项：teleport 弹层靠 data-v 命中，须留在 scoped 文件
+   （tb-* 功能区样式已迁往同目录 ribbon-shared.css，文档/表格工具栏共用） */
+.el-dropdown-menu .is-active {
+  color: var(--el-color-primary, #409eff);
+  font-weight: 600;
+}
+
+/* 图片四角等比缩放手柄（对齐 WPS 角点控制点） */
+.image-resize-handle {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  z-index: 8502;
+}
+.image-resize-handle--tl,
+.image-resize-handle--br {
+  cursor: nwse-resize;
+}
+.image-resize-handle--tr,
+.image-resize-handle--bl {
+  cursor: nesw-resize;
+}
+/* 解锁纵横比时的四边中点手柄（单轴拉伸） */
+.image-resize-handle--edge {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.image-resize-handle--t,
+.image-resize-handle--b {
+  cursor: ns-resize;
+}
+.image-resize-handle--l,
+.image-resize-handle--r {
+  cursor: ew-resize;
+}
+.gov-tiptap-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 24px 0;
+}
+
+/* 纸张尺寸由节几何决定：容器默认 A4，sectionGeometryCss 按节覆盖
+   --page-width/--page-height/--page-margin-*（data-gov-section-id 选择器） */
+/* 跨页续行：列表项在页界被切开时，续段 li（首段带跨页续段标记）不再
+   重复显示符号/编号——符号留在上页首段，续段只接续内容 */
+:deep(.gov-tiptap-content li:has(> [data-pagination-continuation='true']))::marker {
+  content: none;
+}
+
+.gov-tiptap-pages {
+  position: relative;
+  width: max(100%, var(--page-width));
+  min-width: var(--page-width);
+  --page-gap: 24px;
+  --page-width: 794px;
+  --page-height: 1123px;
+  --page-margin-top: 140px;
+  --page-margin-right: 98px;
+  --page-margin-bottom: 132px;
+  --page-margin-left: 106px;
+}
+
+.gov-tiptap-editor {
+  width: 100%;
+  min-width: var(--page-width);
+}
+
+/* 协同平文模式（is-flat）：内容模型无页节点，分页由 collabPagination 引擎
+   本地派生——本列只做「页面版心」（精确页宽 + 页边距 padding、透明背景），
+   纸张白底/边框/阴影与页眉页脚由引擎的 .gov-collab-sheets 覆盖层按测得的
+   页距步进绘制（与本列几何同源：--page-* 变量）。内容层抬高到覆盖层之上。 */
+.gov-tiptap-pages.is-flat {
+  min-width: 0;
+}
+.gov-tiptap-pages.is-flat .gov-tiptap-editor {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.gov-tiptap-pages.is-flat :deep(.gov-tiptap-content) {
+  display: block;
+  width: var(--page-width, 794px);
+  max-width: var(--page-width, 794px);
+  min-height: var(--page-height, 1123px);
+  margin: 0 auto;
+  padding: var(--page-margin-top, 140px) var(--page-margin-right, 98px) var(--page-margin-bottom, 132px) var(--page-margin-left, 106px);
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+:deep(.gov-tiptap-content) {
+  outline: none;
+  width: 100%;
+  min-height: 0;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--page-gap);
+  color: var(--color-text-primary);
+  font-family: '仿宋_GB2312', 'FangSong_GB2312', '仿宋', serif;
+  font-size: 16pt;
+  line-height: 28pt;
+  /* GB/T 9704 页码 + 标题多级编号（一、（一）1.（1）），与打印端同一套规则 */
+  counter-reset: gov-page gov-h2 gov-h3 gov-h4 gov-h5;
+}
+
+@supports not (gap: 1px) {
+  :deep(.gov-tiptap-content) > * + * {
+    margin-top: var(--page-gap);
+  }
+}
+:deep(.gov-pagination-page) {
+  position: relative;
+  flex: 0 0 var(--page-height);
+  width: var(--page-width);
+  height: var(--page-height);
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: var(--page-margin-top) var(--page-margin-right) var(--page-margin-bottom) var(--page-margin-left);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+/* 拖拽预览期（图片缩放/行高）：分页引擎已 frozen 不重排，临时放行页面裁剪，
+   让放大的内容压过页边距可见（Word 式拖拽手感）；松手提交后移除类，一次回流归位 */
+:deep(.layout-drag-frozen .gov-pagination-page) {
+  overflow: visible;
+}
+/* 页眉/页脚/页码由 PageChromeOverlay 覆盖层渲染（独立于 PM 页面 DOM）；
+   打印端由 decoratePagedHtml 注入属性后在打印窗口内渲染。 */
+:deep(.gov-flow-break) {
+  position: relative;
+  height: 20px;
+  margin: 4px 0;
+  border-top: 1px dashed rgba(39, 92, 145, 0.72);
+  color: var(--color-primary);
+  font-family: var(--font-sans, sans-serif);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+  user-select: none;
+}
+:deep(.gov-flow-break::after) {
+  content: attr(aria-label);
+  position: relative;
+  top: -10px;
+  padding: 0 8px;
+  background: var(--color-surface);
+}
+:deep(.gov-flow-break--section-break) {
+  border-top-color: rgba(147, 102, 38, 0.78);
+  color: #936626;
+}
+/* 协作光标（CollaborationCursor）：官方扩展要求宿主自带样式。caret 以左右
+   1px 边框 + 反向负外边距做到零宽（不参与换行/分页测量），名牌绝对定位
+   悬浮显示——否则行内名牌会挤占版心宽度，各端因他人光标位置不同而换行
+   不一致，派生分页随之发散 */
+:deep(.collaboration-cursor__caret) {
+  position: relative;
+  border-left: 1px solid #0d0d0d;
+  border-right: 1px solid #0d0d0d;
+  margin-left: -1px;
+  margin-right: -1px;
+  pointer-events: none;
+}
+:deep(.collaboration-cursor__label) {
+  position: absolute;
+  top: -1.25em;
+  left: -2px;
+  z-index: 3;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: normal;
+  user-select: none;
+  color: #0d0d0d;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px 3px 3px 0;
+  white-space: nowrap;
+}
+:deep(.gov-tiptap-content p) {
+  margin: 0;
+  text-indent: 2em;
+}
+/* 表格单元格内段落顶格：正文首行缩进不进表格（对齐 WPS） */
+:deep(.gov-tiptap-content td p),
+:deep(.gov-tiptap-content th p) {
+  text-indent: 0;
+}
+:deep(.gov-tiptap-content p[data-pagination-continuation='true']) {
+  text-indent: 0;
+}
+:deep(.gov-tiptap-content ul),
+:deep(.gov-tiptap-content ol) {
+  margin: 0;
+  padding-left: 2em;
+}
+:deep(.gov-tiptap-content li) {
+  margin: 0;
+  padding-left: 0.25em;
+}
+/* 跨页拆分的延续条（li 内段落行边界切开，续号与前半条同号）：
+   marker 不重显，对齐 Word 的列表跨页语义 */
+:deep(.gov-tiptap-content li:has(> p[data-pagination-continuation='true'])) {
+  list-style: none;
+}
+:deep(.gov-tiptap-content li > p) {
+  margin: 0;
+  text-indent: 0;
+  /* 列表项文字跟随 li 的字体字号（导入/排版的字体字号长在 li 内联上）。
+     编辑器元素同时挂 gov-doc-content 类，其只读基底
+     （.gov-doc-content p 仿宋 16pt/28pt）会直接命中这里的内层 p——
+     不强制 inherit 的话列表文字全部回落 GB 默认 */
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+:deep(.gov-tiptap-content li > ul),
+:deep(.gov-tiptap-content li > ol) {
+  margin: 0;
+  padding-left: 2em;
+}
+:deep(.gov-tiptap-content blockquote) {
+  position: relative;
+  margin: 12px 0;
+  padding: 10px 16px 10px 38px;
+  color: var(--color-text-primary);
+  background: var(--color-primary-lighter);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+:deep(.gov-tiptap-content blockquote::before) {
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  color: var(--color-primary);
+  font-family: Georgia, serif;
+  font-size: 28px;
+  line-height: 1;
+  content: '“';
+}
+:deep(.gov-tiptap-content blockquote p) {
+  text-indent: 0;
+}
+:deep(.gov-tiptap-content h1) {
+  margin: 0;
+  text-align: center;
+  text-indent: 0;
+  font-family: '长城小标宋体A', '宋体', 'SimSun', serif;
+  font-size: 22pt;
+  font-weight: normal;
+}
+/* 标题内长数字/西文串在行尾断开续行（WPS「允许西文在单词中间换行」语义）：
+   overflow-wrap(break-word/anywhere) 都是"整词优先下移"，放不进首行剩余
+   空间的长数字串会整体掉到下一行，把自动序号（一、/（一）/1.）留在首行
+   独占一行；word-break: break-all 提供字符级断点，数字紧随序号排满行尾
+   再换行。仅作用于标题：标题以中文+数字为主，break-all 的英文单词腰斩
+   副作用可忽略；正文保持默认以保住英文单词完整性。 */
+:deep(.gov-tiptap-content h1),
+:deep(.gov-tiptap-content h2),
+:deep(.gov-tiptap-content h3),
+:deep(.gov-tiptap-content h4),
+:deep(.gov-tiptap-content h5) {
+  word-break: break-all;
+}
+:deep(.gov-tiptap-content h2),
+:deep(.gov-tiptap-content h3),
+:deep(.gov-tiptap-content h4),
+:deep(.gov-tiptap-content h5) {
+  margin: 0;
+  text-indent: 0;
+  font-size: 16pt;
+  font-weight: normal;
+}
+/* 正文内标题编号：所见即所得（此前仅打印/导出/大纲显示，编辑时盲改层级） */
+:deep(.gov-tiptap-content h2) {
+  counter-increment: gov-h2;
+  counter-reset: gov-h3 gov-h4 gov-h5;
+}
+:deep(.gov-tiptap-content h3) {
+  counter-increment: gov-h3;
+  counter-reset: gov-h4 gov-h5;
+}
+:deep(.gov-tiptap-content h4) {
+  counter-increment: gov-h4;
+  counter-reset: gov-h5;
+}
+:deep(.gov-tiptap-content h5) {
+  counter-increment: gov-h5;
+}
+/* 编号格式由格式模板驱动：headingNumberingClasses 按 currentFormatRules
+   绑定 num-h{2-5}-{format} 类，与大纲/导出/打印同一份推导（缺省回落
+   GB/T：一、（一）1.（1））。此前这里是硬编码 content，模板选「无编号」
+   正文编号不消失，与大纲不一致。 */
+.gov-tiptap-pages.num-h2-cjk-comma :deep(.gov-tiptap-content h2::before) {
+  content: counter(gov-h2, cjk-ideographic) '、';
+}
+.gov-tiptap-pages.num-h2-cjk-paren :deep(.gov-tiptap-content h2::before) {
+  content: '（' counter(gov-h2, cjk-ideographic) '）';
+}
+.gov-tiptap-pages.num-h2-arabic-period :deep(.gov-tiptap-content h2::before) {
+  content: counter(gov-h2) '.';
+}
+.gov-tiptap-pages.num-h2-arabic-paren :deep(.gov-tiptap-content h2::before) {
+  content: '（' counter(gov-h2) '）';
+}
+.gov-tiptap-pages.num-h3-cjk-comma :deep(.gov-tiptap-content h3::before) {
+  content: counter(gov-h3, cjk-ideographic) '、';
+}
+.gov-tiptap-pages.num-h3-cjk-paren :deep(.gov-tiptap-content h3::before) {
+  content: '（' counter(gov-h3, cjk-ideographic) '）';
+}
+.gov-tiptap-pages.num-h3-arabic-period :deep(.gov-tiptap-content h3::before) {
+  content: counter(gov-h3) '.';
+}
+.gov-tiptap-pages.num-h3-arabic-paren :deep(.gov-tiptap-content h3::before) {
+  content: '（' counter(gov-h3) '）';
+}
+.gov-tiptap-pages.num-h4-cjk-comma :deep(.gov-tiptap-content h4::before) {
+  content: counter(gov-h4, cjk-ideographic) '、';
+}
+.gov-tiptap-pages.num-h4-cjk-paren :deep(.gov-tiptap-content h4::before) {
+  content: '（' counter(gov-h4, cjk-ideographic) '）';
+}
+.gov-tiptap-pages.num-h4-arabic-period :deep(.gov-tiptap-content h4::before) {
+  content: counter(gov-h4) '.';
+}
+.gov-tiptap-pages.num-h4-arabic-paren :deep(.gov-tiptap-content h4::before) {
+  content: '（' counter(gov-h4) '）';
+}
+.gov-tiptap-pages.num-h5-cjk-comma :deep(.gov-tiptap-content h5::before) {
+  content: counter(gov-h5, cjk-ideographic) '、';
+}
+.gov-tiptap-pages.num-h5-cjk-paren :deep(.gov-tiptap-content h5::before) {
+  content: '（' counter(gov-h5, cjk-ideographic) '）';
+}
+.gov-tiptap-pages.num-h5-arabic-period :deep(.gov-tiptap-content h5::before) {
+  content: counter(gov-h5) '.';
+}
+.gov-tiptap-pages.num-h5-arabic-paren :deep(.gov-tiptap-content h5::before) {
+  content: '（' counter(gov-h5) '）';
+}
+/* 章条式编号（法规/规章文体）：第一章/第一条 + 全角空格分隔标题 */
+.gov-tiptap-pages.num-h2-zh-chapter :deep(.gov-tiptap-content h2::before) {
+  content: '第' counter(gov-h2, cjk-ideographic) '章　';
+}
+.gov-tiptap-pages.num-h3-zh-chapter :deep(.gov-tiptap-content h3::before) {
+  content: '第' counter(gov-h3, cjk-ideographic) '章　';
+}
+.gov-tiptap-pages.num-h4-zh-chapter :deep(.gov-tiptap-content h4::before) {
+  content: '第' counter(gov-h4, cjk-ideographic) '章　';
+}
+.gov-tiptap-pages.num-h5-zh-chapter :deep(.gov-tiptap-content h5::before) {
+  content: '第' counter(gov-h5, cjk-ideographic) '章　';
+}
+.gov-tiptap-pages.num-h2-zh-article :deep(.gov-tiptap-content h2::before) {
+  content: '第' counter(gov-h2, cjk-ideographic) '条　';
+}
+.gov-tiptap-pages.num-h3-zh-article :deep(.gov-tiptap-content h3::before) {
+  content: '第' counter(gov-h3, cjk-ideographic) '条　';
+}
+.gov-tiptap-pages.num-h4-zh-article :deep(.gov-tiptap-content h4::before) {
+  content: '第' counter(gov-h4, cjk-ideographic) '条　';
+}
+.gov-tiptap-pages.num-h5-zh-article :deep(.gov-tiptap-content h5::before) {
+  content: '第' counter(gov-h5, cjk-ideographic) '条　';
+}
+/* 无编号：各级都不渲染 ::before（counters 继续累计无副作用） */
+.gov-tiptap-pages.num-h2-none :deep(.gov-tiptap-content h2::before),
+.gov-tiptap-pages.num-h3-none :deep(.gov-tiptap-content h3::before),
+.gov-tiptap-pages.num-h4-none :deep(.gov-tiptap-content h4::before),
+.gov-tiptap-pages.num-h5-none :deep(.gov-tiptap-content h5::before) {
+  content: none;
+}
+/* 连续编号模式：层级间不重置，编号全文连续 */
+.gov-tiptap-pages.continue-numbering :deep(.gov-tiptap-content h2),
+.gov-tiptap-pages.continue-numbering :deep(.gov-tiptap-content h3),
+.gov-tiptap-pages.continue-numbering :deep(.gov-tiptap-content h4) {
+  counter-reset: none;
+}
+/* 大纲跳转命中高亮：立即整段点亮后淡出（此前 #e8f0fb 过淡且淡入，白纸上肉眼不可见） */
+:deep(.gov-tiptap-content .outline-heading-flash) {
+  animation: outline-heading-flash 1.5s ease-out;
+}
+@keyframes outline-heading-flash {
+  0%,
+  55% {
+    background: #fff3cd;
+  }
+  100% {
+    background: transparent;
+  }
+}
+/* ── 公文版头/版记要素段（GB/T 9704）── */
+:deep(.gov-tiptap-content p[data-gov-role]) {
+  text-indent: 0;
+}
+:deep(.gov-tiptap-content p[data-gov-role='secret']) {
+  font-family: '黑体', 'SimHei', sans-serif;
+  font-size: 16pt;
+  text-align: left;
+}
+:deep(.gov-tiptap-content p[data-gov-role='urgent']) {
+  font-family: '黑体', 'SimHei', sans-serif;
+  font-size: 16pt;
+  text-align: right;
+}
+:deep(.gov-tiptap-content p[data-gov-role='org']) {
+  font-family: '长城小标宋体A', '宋体', 'SimSun', serif;
+  font-size: 30pt;
+  line-height: 1.3;
+  text-align: center;
+  color: #c00000;
+  margin: 12pt 0 6pt;
+}
+:deep(.gov-tiptap-content p[data-gov-role='docno']) {
+  text-align: center;
+}
+:deep(.gov-tiptap-content p[data-gov-role='signer']) {
+  text-align: right;
+  padding-right: 1em;
+}
+:deep(.gov-tiptap-content p[data-gov-role='redline']) {
+  height: 4pt;
+  border-bottom: 2px solid #c00000;
+  margin: 2pt 0 0;
+}
+:deep(.gov-tiptap-content p[data-gov-role='copyto']),
+:deep(.gov-tiptap-content p[data-gov-role='printinfo']) {
+  font-size: 14pt;
+}
+:deep(.gov-tiptap-content p[data-gov-role='blackline']) {
+  height: 2pt;
+  border-bottom: 1px solid #000;
+  margin: 2pt 0;
+}
+:deep(.gov-tiptap-content table) {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 8px 0;
+}
+/* 导入表格列宽与版心同源：加载/导入时已按版心归一化（normalizeTableColwidths）。
+   包裹层不再开横向滚动——Word 语义里超宽表格只会伸进页边距、被纸边裁掉
+   （页面 overflow:hidden 兜底），任何残余溢出都不会再出现横向滚动条 */
+:deep(.gov-tiptap-content .tableWrapper) {
+  max-width: 100%;
+}
+:deep(.gov-tiptap-content td),
+:deep(.gov-tiptap-content th) {
+  /* 公文表格对标 WPS/GB 9704 的深色实线；此前 --color-border(#d8e0e9) 过浅，
+     新插入的表格在白纸上几乎不可见。纸张恒为白底，固定深色不受主题影响。 */
+  border: 1px solid #39424e;
+  padding: 6px 10px;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+:deep(.gov-tiptap-content th) {
+  /* 表头不打底色：与 DOCX 导入导出一致（导出只写显式底纹，不写表头默认色），
+     表头靠加粗区分即可 */
+  font-weight: 600;
+}
+/* ===== 列宽拖拽把手与选格高亮（prosemirror-tables 标准结构）===== */
+:deep(.gov-tiptap-content td),
+:deep(.gov-tiptap-content th) {
+  position: relative;
+}
+:deep(.gov-tiptap-content .column-resize-handle) {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  z-index: 20;
+  background: var(--color-primary);
+  opacity: 0.55;
+  pointer-events: none;
+}
+:deep(.gov-tiptap-content .resize-cursor),
+:deep(.gov-tiptap-content.resize-cursor) {
+  cursor: col-resize;
+}
+:deep(.gov-tiptap-content .selectedCell::after) {
+  z-index: 5;
+  position: absolute;
+  content: '';
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(44, 115, 195, 0.14);
+  pointer-events: none;
+}
+:deep(.gov-tiptap-content figure.gov-image-figure) {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-top: 12px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border: 2px solid transparent;
+}
+/* 选中态只框住图片本体——题注不属于图片区域，不参与选中框与悬浮条定位 */
+:deep(.gov-tiptap-content figure.gov-image-figure.ProseMirror-selectednode) {
+  border-color: transparent;
+  box-shadow: none;
+}
+:deep(.gov-tiptap-content figure.gov-image-figure.ProseMirror-selectednode img) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+:deep(.gov-tiptap-content figure.gov-image-figure img) {
+  max-width: 100%;
+  box-sizing: border-box;
+  border: 0 solid transparent;
+}
+:deep(.gov-tiptap-content figure.gov-image-figure[data-picture-border-style='solid'] img) {
+  border-width: var(--gov-image-border-width, 1px);
+  border-style: solid;
+  border-color: var(--gov-image-border-color, #333f4e);
+}
+:deep(.gov-tiptap-content figure.gov-image-figure[data-picture-border-style='dashed'] img) {
+  border-width: var(--gov-image-border-width, 1px);
+  border-style: dashed;
+  border-color: var(--gov-image-border-color, #333f4e);
+}
+:deep(.gov-tiptap-content figure.gov-image-figure[data-picture-border-style='dotted'] img) {
+  border-width: var(--gov-image-border-width, 1px);
+  border-style: dotted;
+  border-color: var(--gov-image-border-color, #333f4e);
+}
+:deep(.gov-tiptap-content figure.gov-image-figure[data-picture-border-style='double'] img) {
+  border-width: var(--gov-image-border-width, 1px);
+  border-style: double;
+  border-color: var(--gov-image-border-color, #333f4e);
+}
+:deep(.gov-tiptap-content figure.gov-image-figure[data-picture-style='shadow'] img) {
+  box-shadow: var(--shadow-md);
+}
+:deep(.gov-tiptap-content figure.gov-image-figure figcaption) {
+  margin-top: 6px;
+  color: var(--color-text-secondary);
+  font-family: '黑体', 'SimHei', serif;
+  font-size: 10.5pt;
+  line-height: 1.5;
+  text-align: center;
+}
+:deep(.gov-tiptap-content figure.gov-image-figure[data-caption-position='above'] figcaption) {
+  margin-top: 0;
+  margin-bottom: 6px;
+}
+/* 图片行：flex 换行排布——同行图放不下时自然换到下一行，缩小后自动回到同一行；
+   调整任何一张图只影响自己（flex 禁止收缩，图不会被行压小）。
+   行内间距用 margin（ES2015 目标禁用 gap） */
+:deep(.gov-tiptap-content .gov-image-row) {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+:deep(.gov-tiptap-content .gov-image-row[data-align='left']) {
+  justify-content: flex-start;
+}
+:deep(.gov-tiptap-content .gov-image-row[data-align='right']) {
+  justify-content: flex-end;
+}
+:deep(.gov-tiptap-content .gov-image-row[data-wrap='left']) {
+  float: left;
+  margin-right: 16px;
+  clear: none;
+}
+:deep(.gov-tiptap-content .gov-image-row[data-wrap='right']) {
+  float: right;
+  margin-left: 16px;
+  clear: none;
+}
+:deep(.gov-tiptap-content .gov-image-row[data-wrap='none']) {
+  clear: both;
+}
+:deep(.gov-tiptap-content .gov-image-row figure.gov-image-figure) {
+  flex: 0 0 auto;
+  min-width: 0;
+  display: block;
+  height: auto !important;
+  vertical-align: top;
+  margin-top: 4px !important;
+  margin-bottom: 4px !important;
+  margin-left: 0 !important;
+  margin-right: 14px !important;
+}
+:deep(.gov-tiptap-content .gov-image-row figure.gov-image-figure:last-child) {
+  margin-right: 0 !important;
+}
+:deep(.gov-tiptap-content .selectedCell) {
+  position: relative;
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+:deep(.gov-tiptap-content .selectedCell::after) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  content: '';
+  pointer-events: none;
+  background: rgba(44, 115, 195, 0.12);
+}
+
+.track-context-menu {
+  position: fixed;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  min-width: 112px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid var(--el-border-color-light, #e4e7ed);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+.track-context-menu__item {
+  padding: 6px 12px;
+  font-size: 13px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.track-context-menu__item:hover {
+  background: var(--el-fill-color-light, #f5f7fa);
+}
+.track-context-menu__item--danger {
+  color: var(--el-color-danger, #f56c6c);
+}
+.track-review-bar {
+  position: fixed;
+  z-index: 3001;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 7px;
+  background: #fff;
+  border: 1px solid var(--el-border-color-light, #e4e7ed);
+  border-radius: 7px;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.16);
+  white-space: nowrap;
+}
+.track-review-bar__count {
+  padding: 0 4px;
+  color: var(--el-text-color-secondary, #909399);
+  font-size: 12px;
+}
+.track-review-bar__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--el-text-color-primary, #303133);
+  font-size: 12px;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.track-review-bar__button .el-icon {
+  font-size: 14px;
+}
+.track-review-bar__button:hover:not(:disabled) {
+  background: var(--el-fill-color-light, #f5f7fa);
+}
+.track-review-bar__button:disabled {
+  color: var(--el-text-color-placeholder, #c0c4cc);
+  cursor: not-allowed;
+}
+.track-review-bar__button--accept {
+  color: var(--el-color-success, #67c23a);
+}
+.track-review-bar__button--reject {
+  color: var(--el-color-danger, #f56c6c);
+}
+.ai-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: #fff;
+  background: var(--color-primary);
+  border: none;
+  border-radius: var(--radius-md, 6px);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+@supports not (gap: 1px) {
+  .ai-quick-btn > * + * {
+    margin-left: 4px;
+  }
+}
+.ai-quick-btn .el-icon {
+  font-size: 15px;
+}
+.ai-quick-btn:hover {
+  background: var(--color-primary-dark);
+}
+
+/* ===== 粘贴选项胶囊（富文本粘贴后浮现在插入点旁：保留格式/仅文本切换） ===== */
+.paste-choice-pill {
+  position: fixed;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  background: var(--color-bg, #fff);
+  border: 1px solid var(--color-border, #dcdfe6);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  font-size: 12px;
+}
+
+@supports not (gap: 1px) {
+  /* ===== 粘贴选项胶囊（富文本粘贴后浮现在插入点旁：保留格式/仅文本切换） ===== */
+  .paste-choice-pill > * + * {
+    margin-left: 2px;
+  }
+}
+.paste-choice-pill__label {
+  color: var(--color-text-secondary, #6b7280);
+  padding: 0 4px 0 2px;
+}
+.paste-choice-pill__btn {
+  border: none;
+  background: none;
+  color: var(--color-text, #303133);
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.paste-choice-pill__btn:hover {
+  background: var(--color-primary-light, #e8f1fd);
+  color: var(--color-primary, #2c73c3);
+}
+.paste-choice-pill__btn.is-active {
+  color: var(--color-primary, #2c73c3);
+  font-weight: 600;
+}
+.paste-choice-pill__close {
+  border: none;
+  background: none;
+  color: var(--color-text-placeholder, #a8abb2);
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 5px;
+  cursor: pointer;
+}
+.paste-choice-pill__close:hover {
+  color: var(--color-text, #303133);
+}

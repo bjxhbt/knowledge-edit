@@ -1,0 +1,180 @@
+/* 查找替换高亮（JS 动态创建，需全局非 scoped） */
+.find-match-highlight {
+  background: rgba(255, 213, 79, 0.5);
+  z-index: 5;
+}
+.find-match-highlight.current {
+  background: rgba(255, 152, 0, 0.6);
+}
+.gov-tiptap-content [data-track-change='inserted'] {
+  /* 修订/批注是公文纸面标注，纸张始终为白底，必须用固定深色文字 + 浅色底，
+     不能引用随主题翻转的 --color-success-text 等 token（深色主题下会变成浅色文字，
+     叠加浅色背景后文字不可见）。 */
+  color: #167044;
+  background: #e8f5ee;
+  text-decoration: underline;
+  text-decoration-color: #167044;
+}
+.gov-tiptap-content [data-track-change='deleted'] {
+  color: #b42828;
+  background: #fceaea;
+  text-decoration: line-through;
+  pointer-events: none;
+  user-select: none;
+}
+/* 修订模式下的图片留痕：mark span 包裹 figure 或 data 属性直挂 figure，插入=主色虚线框，删除=红色虚线框+灰化 */
+.gov-tiptap-content [data-track-change='inserted'] figure.gov-image-figure,
+.gov-tiptap-content figure.gov-image-figure[data-track-change='inserted'] {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: 4px;
+}
+.gov-tiptap-content [data-track-change='deleted'] figure.gov-image-figure,
+.gov-tiptap-content figure.gov-image-figure[data-track-change='deleted'] {
+  outline: 2px dashed #b42828;
+  outline-offset: 4px;
+  user-select: none;
+}
+.gov-tiptap-content [data-track-change='deleted'] figure.gov-image-figure img,
+.gov-tiptap-content figure.gov-image-figure[data-track-change='deleted'] img {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.gov-tiptap-content [data-track-change='deleted'] figure.gov-image-figure figcaption,
+.gov-tiptap-content figure.gov-image-figure[data-track-change='deleted'] figcaption {
+  text-decoration: line-through;
+  color: #b42828;
+}
+/* 格式修订：点状下划线 + 淡蓝底，与插入（下划线）/删除（删除线）区分 */
+.gov-tiptap-content [data-track-change='restyled'] {
+  background: #e7f0ff;
+  text-decoration: underline dotted;
+  text-decoration-color: #2c73c3;
+  text-underline-offset: 3px;
+}
+[data-theme='dark'] .gov-tiptap-content [data-track-change='restyled'],
+[data-dark='true'] .gov-tiptap-content [data-track-change='restyled'] {
+  background: #1d2c44;
+  text-decoration-color: #7db1e8;
+}
+.gov-tiptap-content [data-comment-id] {
+  /* 浅色主题：未解决批注使用深琥珀文字，保证在浅黄标注底上清晰可读。 */
+  color: #6b4300;
+  background: #fff4d8;
+  border-bottom: 2px solid #9a6200;
+  text-decoration-color: #9a6200;
+}
+.gov-tiptap-content [data-comment-id][data-comment-resolved='true'] {
+  /* 已解决批注弱化显示，但仍保持正文级可读对比度。 */
+  color: #5c4a2e;
+  background: transparent;
+  border-bottom: 1px dashed #b6a27a;
+  text-decoration-color: #b6a27a;
+}
+
+/* 深色主题：编辑纸张随主题使用深色表面，批注改用浅色文字和深色暖底。 */
+[data-theme='dark'] .gov-tiptap-content [data-comment-id],
+[data-dark='true'] .gov-tiptap-content [data-comment-id] {
+  color: #ffe3a3;
+  background: #3a2e15;
+  border-bottom-color: #f2c14e;
+  text-decoration-color: #f2c14e;
+}
+[data-theme='dark'] .gov-tiptap-content [data-comment-id][data-comment-resolved='true'],
+[data-dark='true'] .gov-tiptap-content [data-comment-id][data-comment-resolved='true'] {
+  color: #cfc5b1;
+  background: transparent;
+  border-bottom-color: #9d9278;
+  text-decoration-color: #9d9278;
+}
+
+/* ===== 格式校验面板（审阅页签弹层；teleport 到 body 需全局样式） ===== */
+.format-check-popover {
+  padding: 10px 12px;
+}
+.format-check-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary, #6b7280);
+  margin-bottom: 8px;
+}
+
+@supports not (gap: 1px) {
+  .format-check-head > * + * {
+    margin-left: 8px;
+  }
+}
+.format-check-empty {
+  font-size: 13px;
+  color: var(--color-text-secondary, #6b7280);
+  padding: 10px 0;
+}
+.format-check-list {
+  max-height: 300px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@supports not (gap: 1px) {
+  .format-check-list > * + * {
+    margin-top: 6px;
+  }
+}
+.format-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@supports not (gap: 1px) {
+  .format-check-item > * + * {
+    margin-left: 6px;
+  }
+}
+.format-check-item__tag {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: #eef2f7;
+  color: #51637a;
+}
+.format-check-item.is-warning .format-check-item__tag {
+  background: #fdf0e6;
+  color: #b25e00;
+}
+.format-check-item.is-info .format-check-item__tag {
+  background: #e8f1fd;
+  color: #2c73c3;
+}
+.format-check-item__msg {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text, #303133);
+  word-break: break-all;
+}
+.format-check-item__locate {
+  flex: none;
+  border: 1px solid var(--color-primary, #2c73c3);
+  background: none;
+  color: var(--color-primary, #2c73c3);
+  border-radius: 3px;
+  font-size: 12px;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.format-check-item__locate:hover {
+  background: var(--color-primary, #2c73c3);
+  color: #fff;
+}
+
+/* 定位闪烁高亮（作用于编辑器内容块，运行时创建无 data-v，须全局） */
+.gov-tiptap-wrapper .format-check-flash {
+  outline: 2px solid var(--color-primary, #2c73c3);
+  outline-offset: 1px;
+  background: rgba(44, 115, 195, 0.08);
+}

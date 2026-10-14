@@ -1,15 +1,13 @@
 /* 社区版不带公文字体文件（商业字体授权限制）。
  *
- * 如需公文标准字形（仿宋_GB2312、楷体_GB2312、黑体、长城小标宋体A 等），
- * 请将已获部署使用授权的字体文件放入 frontend/public/fonts/，
- * 并在此按下方示例声明 @font-face（public 目录内容以站点根路径访问）：
+ * 提供字体的唯一入口是 utils/fontAssets.ts（打印/模板/正文样式的 @font-face
+ * 都从那里取 URL）：将已获部署使用授权的字体文件放入 frontend/src/assets/fonts/
+ * 并恢复该文件的静态导入（写法见其文件内注释），重新构建即可。
+ * 字体族名与清单见 frontend/public/fonts/README.md。
  *
- * @font-face {
- *   font-family: '仿宋_GB2312';
- *   src: url('/fonts/仿宋_GB2312.ttf') format('truetype');
- *   font-display: swap;
- * }
+ * 如需在不重新构建的情况下让界面字体临时回退生效，也可在本文件声明
+ * @font-face 指向 public/fonts/ 下的字体（url('/fonts/xxx.ttf')），
+ * 但打印与排版模板 CSS 不走此声明，推荐仍用 fontAssets.ts 方案。
  *
- * 字体族名需与界面「字体」下拉清单一致，详见 frontend/public/fonts/README.md。
- * 未提供字体时，编辑器回退到系统字体，功能不受影响。
+ * 未提供字体时，编辑器回退系统字体，功能不受影响。
  */

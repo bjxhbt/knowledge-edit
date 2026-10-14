@@ -32,6 +32,22 @@ from app.models.role import Role  # noqa: E402
 from app.models.user import User  # noqa: E402
 
 
+def _register_all_models() -> None:
+    """导入全部模型模块：User 的 relationship 用字符串反查目标类
+    （Tenant/UserDepartment/Role…），注册表缺任何一个都会在首次查询时炸。
+    逐模块遍历对后续新增模型免疫；被裁除模块的模型文件不存在，自然跳过。"""
+    import importlib
+    import pkgutil
+
+    import app.models as models_pkg
+
+    for mod in pkgutil.iter_modules(models_pkg.__path__):
+        importlib.import_module(f"app.models.{mod.name}")
+
+
+_register_all_models()
+
+
 async def create_admin(username: str, password: str, display_name: str | None) -> int:
     async with async_session() as db:
         exists = await db.execute(select(User.id).where(User.username == username))

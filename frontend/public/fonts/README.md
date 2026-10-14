@@ -4,12 +4,14 @@
 黑体（SimHei）、长城小标宋（政务公文场景）等均为商业字库，其再分发与服务器
 部署需要相应授权，请部署方自行确认授权后放置字体文件。
 
-## 放置方式
+## 放置方式（唯一入口：utils/fontAssets.ts）
 
-1. 将字体文件（`.ttf` / `.otf` / `.woff2`）放入本目录（`frontend/public/fonts/`）；
-2. 在 `frontend/src/styles/fonts.css` 中按文件内示例声明 `@font-face`，
-   `font-family` 名称保持与下表一致（界面字体下拉按这些名称显示与回退）；
+1. 将字体文件（`.ttf` / `.otf` / `.woff2`）放入 `frontend/src/assets/fonts/`；
+2. 恢复 `frontend/src/utils/fontAssets.ts` 的静态导入（写法见该文件内注释），
+   打印、排版模板、正文样式的 @font-face 全部从这一处取 URL；
 3. 重新构建前端。
+
+字体族名保持与下表一致（界面字体下拉按这些名称显示与回退）。
 
 ## 建议字体清单
 

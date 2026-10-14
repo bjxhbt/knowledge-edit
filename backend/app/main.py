@@ -439,7 +439,8 @@ async def lifespan(app: FastAPI):
     import app.models.kb_chunk  # noqa: F401  # 混合检索关键词路分块表（FK 依赖 gov_article）
     import app.models.kb_wordlist  # noqa: F401  # 检索词典（停用词/同义词/自定义词，检索词管理页维护）
     import app.models.department  # noqa: F401  # 部门 + 用户部门关联（FK 依赖 tenants/users）
-    import app.models.iam_department  # noqa: F401
+    if module_enabled("iam"):
+        import app.models.iam_department  # noqa: F401  # IAM 部门影子表（随 iam 模块裁除）
     import app.models.collab_yjs_update  # noqa: F401  # Yjs 增量日志（协同 realtime 回放）
     import app.models.document_block_permission  # noqa: F401  # 段落级写权限（owner 手动授权）
     import app.models.api_caller  # noqa: F401  # 开放 API 调用方（FK 依赖 tenants/users）
@@ -1408,38 +1409,43 @@ async def lifespan(app: FastAPI):
         except Exception as _bf_err:
             print(f"[migrate] Chroma tenant backfill skipped (will retry next startup): {_bf_err}")
 
-    async with async_session() as session:
-        result = await session.execute(
-            select(User).where(User.username == "admin")
-        )
-        if not result.scalar_one_or_none():
-            from app.core.permissions import SUPER_ADMIN_CODE
-            from app.models.role import Role
-
-            sa_result = await session.execute(
-                select(Role.id).where(Role.code == SUPER_ADMIN_CODE)
+    # 社区版不预置 admin（源码公开则默认密码形同虚设），统一走 scripts/create_admin.py；
+    # 内部部署保留预置以便首启即用（must_change_password 强制首登改密）
+    if os.getenv("ENVIRONMENT") != "community":
+        # 社区版不预置 admin（源码公开则默认密码形同虚设），统一走 scripts/create_admin.py；
+        # 内部部署保留预置以便首启即用（must_change_password 强制首登改密）
+        async with async_session() as session:
+            result = await session.execute(
+                select(User).where(User.username == "admin")
             )
-            super_admin_id = sa_result.scalar_one_or_none()
-            # 默认租户（迁移已 seed，每启动校正恰 1 条）—— admin 归属默认租户
-            from app.models.tenant import Tenant
+            if not result.scalar_one_or_none():
+                from app.core.permissions import SUPER_ADMIN_CODE
+                from app.models.role import Role
 
-            default_tenant_id = (
-                await session.execute(select(Tenant.id).where(Tenant.is_default.is_(True)))
-            ).scalar_one()
-            admin = User(
-                username="admin",
-                password_hash=hash_password("Bj2008@@##"),
-                display_name="系统管理员",
-                role="admin",
-                role_id=super_admin_id,  # 显式绑超管，避免首启 role_id=NULL 锁死
-                tenant_id=default_tenant_id,
-                must_change_password=True,  # 首启 admin 口令已半公开，首登强制改密
-            )
-            session.add(admin)
-            await session.commit()
+                sa_result = await session.execute(
+                    select(Role.id).where(Role.code == SUPER_ADMIN_CODE)
+                )
+                super_admin_id = sa_result.scalar_one_or_none()
+                # 默认租户（迁移已 seed，每启动校正恰 1 条）—— admin 归属默认租户
+                from app.models.tenant import Tenant
 
-    # ── dev/test 演示数据：三租户绑定不同主题 + 三演示用户（production/production2 不执行） ──
-    if os.getenv("ENVIRONMENT", "development") not in ("production", "production2"):
+                default_tenant_id = (
+                    await session.execute(select(Tenant.id).where(Tenant.is_default.is_(True)))
+                ).scalar_one()
+                admin = User(
+                    username="admin",
+                    password_hash=hash_password("Bj2008@@##"),
+                    display_name="系统管理员",
+                    role="admin",
+                    role_id=super_admin_id,  # 显式绑超管，避免首启 role_id=NULL 锁死
+                    tenant_id=default_tenant_id,
+                    must_change_password=True,  # 首启 admin 口令已半公开，首登强制改密
+                )
+                session.add(admin)
+                await session.commit()
+
+    # ── dev/test 演示数据：三租户绑定不同主题 + 三演示用户（production/production2/community 不执行） ──
+    if os.getenv("ENVIRONMENT", "development") not in ("production", "production2", "community"):
         async with async_session() as session:
             from sqlalchemy import update
 

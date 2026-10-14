@@ -32,7 +32,7 @@ export function handle401() {
         window.location.href = `${BASE}login`
       })
     } else if (loginType === 'oauth' && iamEnabled) {
-      // xhbt1 认证中心：回授权地址重新认证（认证中心会话存活时无感回归）；失败回退本地登录页。
+      // 认证中心：回授权地址重新认证（认证中心会话存活时无感回归）；失败回退本地登录页。
       // 先暂存当前地址，OAuthSuccess 换到登录态后原样回来——401 可能发生在编辑页，
       // 不暂存会默认落回 /management 丢掉编辑上下文
       stashSsoReturnUrl(window.location.href)
@@ -68,7 +68,7 @@ request.interceptors.response.use(
   response => response,
   error => {
     // SSO / OAuth / COS 登录接口的 401 是「登录失败」而非「会话过期」，交给回调页展示错误，不自动跳转。
-    // 注意：axios dispatchRequest 会把 config.url 拼成完整路径（baseURL+url，如 /kht/api/v1/auth/sso），
+    // 注意：axios dispatchRequest 会把 config.url 拼成完整路径（baseURL+url，如 {base}/api/v1/auth/sso），
     // 用 !== 全等判断会对完整路径失效、误触发 handle401 把回调页用户跳走；必须用 endsWith 兜底。
     const url = error.config?.url || ''
     if (error.response?.status === 401 && !url.endsWith('/auth/sso') && !url.endsWith('/auth/oauth/exchange') && !url.endsWith('/auth/cos')) {

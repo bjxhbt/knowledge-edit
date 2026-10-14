@@ -29,15 +29,15 @@ class Settings(BaseSettings):
 
     UPLOAD_DIR: str = "./uploads"
 
-    # 知识库附件/图片的本地存储根目录（正文 HTML 中 /kht-files/... 指向此目录）
+    # 知识库附件/图片的本地存储根目录（正文 HTML 中附件 URL 前缀指向此目录）
     FILE_BASE_DIR: str = "D:/kht-files"
 
     # 知识库新建内容上传文件的存储子目录（位于 FILE_BASE_DIR 下，
-    # 随 kht-files 卷映射到宿主机，访问 URL 为 /kht-files/knowledge-upload/{stored_name}）
+    # 随附件目录卷映射到宿主机，访问 URL 为 {ASSET 前缀}/knowledge-upload/{stored_name}）
     KB_UPLOAD_SUBDIR: str = "knowledge-upload"
 
-    # 上传文件 URL 前缀：所有部署环境统一在 /kht 子路径下，默认 /kht，
-    # 使 docx 导入图片在正文 HTML 里存为 /kht/uploads/...，与 nginx 的 /kht/uploads/ 反代一致。
+    # 上传文件 URL 前缀：子路径统一部署时与站点前缀一致（默认值即内部部署的子路径），
+    # 使 docx 导入图片在正文 HTML 里存为 {前缀}/uploads/...，与 nginx 的对应反代一致。
     # 本地开发（前端 VITE_BASE=/）在 backend/.env.development 置空。
     ASSET_URL_PREFIX: str = "/kht"
 
@@ -64,7 +64,7 @@ class Settings(BaseSettings):
     # 部署由 docker/.env.{development2,production2} 经 compose 注入（唯一来源，backend 不保留本地副本）；
     COS_API_BASE: str = ""
 
-    # xhbt1 环境认证中心（OAuth2 授权码模式）—— 变量名对齐 docs/平台部署文档/xhbt/认证中心对接文档.md 0.0 节。
+    # 认证中心环境（OAuth2 授权码模式）—— 变量名对齐《认证中心对接文档》0.0 节。
     # AUTH_CENTER_BASE：认证中心基址（/oauth2/authorize、/oauth2/token、/oauth2/userinfo 三端点）
     # OAUTH2_REDIRECT_URI：登记在认证中心的回调页地址（authorize 与 token 两处必须完全一致，以后端配置为唯一来源）
     # 认证中心推送/菜单抓取接口（/api/iam/sync、/api/iam/menus）与登录影子用户同步见 app/api/v1/iam.py

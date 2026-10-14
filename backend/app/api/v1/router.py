@@ -26,7 +26,7 @@ from app.api.v1.system_config import router as system_config_router
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(auth_router, prefix="/auth", tags=["auth"])
 
-# ── iam 模块：xhbt1 认证中心 OAuth 登录链路（authorize-url / exchange）；推送与菜单接口在 main.py 挂 /api/iam ──
+# ── iam 模块：认证中心 OAuth 登录链路（authorize-url / exchange）；推送与菜单接口在 main.py 挂 /api/iam ──
 if module_enabled("iam"):
     from app.api.v1.iam import iam_auth_router
 

@@ -7,7 +7,7 @@ SUPER_ADMIN_CODE = "super_admin"
 USER_ROLE_CODE = "user"
 TENANT_ADMIN_CODE = "tenant_admin"  # 租户管理员：固定系统角色，仅可管理本租户普通用户
 
-# xhbt1 认证中心 IAM 角色定义见文件末尾 IAM_ROLES（依赖下方权限点常量）
+# 认证中心 IAM 角色定义见文件末尾 IAM_ROLES（依赖下方权限点常量）
 
 # ── 管理类权限点 ──────────────────────────────────────────────
 SYSTEM_MANAGE = "system:manage"
@@ -63,7 +63,7 @@ USE_PERMISSIONS = [
 
 ALL_PERMISSIONS = ADMIN_PERMISSIONS + USE_PERMISSIONS
 
-# xhbt1 认证中心 IAM 角色：与认证中心 roleKey 一一对应（{clientKey}_{功能域}，clientKey=docassist）。
+# 认证中心 IAM 角色：与认证中心 roleKey 一一对应（{clientKey}_{功能域}，clientKey=docassist）。
 # 推送与登录都按 roleKey ↔ Role.code 匹配；用户被分配多个角色时取权限并集（见 iam.py 组合角色逻辑）。
 # 「知识库管理」包含知识库域的使用类权限（能管必须能用）；docassist_user/admin 为便捷全量角色。
 IAM_ROLES: dict[str, dict] = {

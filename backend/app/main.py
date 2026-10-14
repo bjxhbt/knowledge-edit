@@ -765,7 +765,7 @@ async def lifespan(app: FastAPI):
             {"ta": _rbac_json.dumps(TENANT_ADMIN_PERMISSIONS), "c": TENANT_ADMIN_CODE},
         )
 
-        # IAM（xhbt1 认证中心）角色：AUTH_CENTER_BASE 配置时按 IAM_ROLES 全量 seed，
+        # IAM 认证中心角色：AUTH_CENTER_BASE 配置时按 IAM_ROLES 全量 seed，
         # roleKey ↔ code 直接对齐（细粒度 7 个功能域角色 + 2 个便捷全量角色，
         # 定义见 app/core/permissions.py；多角色分配取权限并集，见 app/api/v1/iam.py）
         if settings.AUTH_CENTER_BASE:
@@ -1610,7 +1610,7 @@ app.add_middleware(
 
 app.include_router(api_router)
 
-# xhbt1 认证中心服务端回调接口（独立于 /api/v1 命名空间，地址按协议固定登记在认证中心 sys_client）
+# 认证中心服务端回调接口（独立于 /api/v1 命名空间，地址按协议固定登记在认证中心 sys_client）
 if module_enabled("iam"):
     from app.api.v1.iam import iam_sync_router  # noqa: E402
 
@@ -1621,12 +1621,12 @@ _upload_dir = os.path.abspath(settings.UPLOAD_DIR)
 os.makedirs(os.path.join(_upload_dir, "images"), exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=_upload_dir), name="uploads")
 
-# 知识库图片/附件静态文件服务（正文 HTML 中 /kht-files/... 指向此目录）
+# 知识库图片/附件静态文件服务（正文 HTML 中附件 URL 前缀指向此目录，见挂载路径）
 _kh_dir = os.path.abspath(settings.FILE_BASE_DIR)
 os.makedirs(_kh_dir, exist_ok=True)
 app.mount("/kht-files", StaticFiles(directory=_kh_dir), name="kht-files")
 
-# 知识库新建内容上传目录（FILE_BASE_DIR 下子目录，随 kht-files 卷映射到宿主机）
+# 知识库新建内容上传目录（FILE_BASE_DIR 下子目录，随附件目录卷映射到宿主机）
 _kb_upload_dir = os.path.join(_kh_dir, settings.KB_UPLOAD_SUBDIR)
 os.makedirs(_kb_upload_dir, exist_ok=True)
 

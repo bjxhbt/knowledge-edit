@@ -77,9 +77,9 @@ export function popSsoReturnUrl(): string | null {
   if (!raw) return null
   sessionStorage.removeItem(SSO_RETURN_URL_KEY)
   if (!raw.startsWith('/') || raw.startsWith('//')) return null
-  // 暂存的是带 base 前缀的浏览器地址（如 /kht/docassist/edit?...），而
+  // 暂存的是带 base 前缀的浏览器地址（如 /app/docassist/edit?...），而
   // router.push/replace 吃的是剥掉 base 的路由路径（写 history 时才补回 base）；
-  // 不剥会因多出 /kht 前缀匹配不到路由，落进 catch-all 兜底被甩到 /management
+  // 不剥会因多出站点前缀匹配不到路由，落进 catch-all 兜底被甩到 /management
   const base = (import.meta.env.VITE_BASE || '/').replace(/\/$/, '')
   if (base && raw.startsWith(`${base}/`)) return raw.slice(base.length) || '/'
   return raw

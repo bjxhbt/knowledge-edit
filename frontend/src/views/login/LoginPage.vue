@@ -160,7 +160,7 @@ async function handleLogin() {
 
 async function handleSso() {
   // 授权 URL 由后端生成（client_id 等配置只在后端），获取后跳转。
-  // xhbt1 构建走认证中心 OAuth，其余走新1 SSO（两模式互斥，不会同时启用）
+  // 认证中心模式走 OAuth，其余走新1 SSO（两模式互斥，不会同时启用）
   // 登录参数保留（文档中台落地页等带参直达页）：跳授权前暂存回跳地址（仅站内相对路径）
   const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
   if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
@@ -174,7 +174,7 @@ async function handleSso() {
 }
 
 function handleCos() {
-  // 协同办公伪单点：跳协同办公登录页（用户登录后从协同办公菜单带 token+source 回 /kht/cos/entry）
+  // 协同办公伪单点：跳协同办公登录页（用户登录后从协同办公菜单带 token+source 回 /cos/entry）
   window.location.href = getCosLoginUrl()
 }
 </script>

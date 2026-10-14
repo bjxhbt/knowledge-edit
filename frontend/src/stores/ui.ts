@@ -14,7 +14,7 @@ const ENV_DEFAULT: LayoutStyle = import.meta.env.MODE === 'production' || import
 const ENV_VARIANT: PortalVariant = import.meta.env.MODE === 'production2' || import.meta.env.MODE === 'development2' ? 'xtjs' : 'kjb'
 
 // favicon 随布局风格 + 变体切换。
-// 路径必须拼 BASE_URL：站点挂在 /kht/ 等子路径下时，根绝对路径 /favicon.svg
+// 路径必须拼 BASE_URL：站点挂在子路径下时，根绝对路径 /favicon.svg
 // 会 404（index.html 里的初始链接由 Vite 插件按 base 改写，但会被本函数的
 // immediate watch 覆写掉——覆写路径同样要带 base，否则页签图标丢失）
 function applyFavicon(layout: LayoutStyle, variant: PortalVariant) {

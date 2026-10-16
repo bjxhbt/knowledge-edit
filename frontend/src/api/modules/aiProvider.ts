@@ -145,16 +145,7 @@ export function listRerankProviders() {
   return request.get<RerankProvider[]>('/config/ai/rerank-providers')
 }
 
-export function createRerankProvider(data: {
-  name: string
-  api_base: string
-  api_key?: string
-  model?: string
-  is_active?: boolean
-  timeout?: number
-  candidate_n?: number
-  top_k?: number
-}) {
+export function createRerankProvider(data: { name: string; api_base: string; api_key?: string; model?: string; is_active?: boolean; timeout?: number; candidate_n?: number; top_k?: number }) {
   return request.post<RerankProvider>('/config/ai/rerank-providers', data)
 }
 
@@ -183,6 +174,10 @@ export function activateRerankProvider(id: string) {
 
 export function testRerankProviderConnection(id: string) {
   return request.post<{ ok: boolean; results_count: number }>(`/config/ai/rerank-providers/${id}/test`)
+}
+
+export function fetchRerankProviderModels(id: string) {
+  return request.get<ModelItem[]>(`/config/ai/rerank-providers/${id}/models`)
 }
 
 // ---- Correction Provider ----

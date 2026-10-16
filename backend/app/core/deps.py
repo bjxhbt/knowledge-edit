@@ -73,6 +73,43 @@ def require_permission(*codes: str):
     return _dep
 
 
+def enforce_trial_quota(kind: str):
+    """体验版配额依赖工厂：trial 角色按类别限次（ai/doc/sheet），超限 403 引导企业版。
+
+    非体验角色零开销直通。计数先原子自增再判上限——超限的尝试也计一次，
+    体验场景下可接受；trial_usage 每账号一行，条件更新保证并发安全。
+    limits 读 settings（TRIAL_QUOTA_AI/DOC/SHEET），演示部署可调。
+    """
+    from sqlalchemy import text
+
+    from app.core.config import settings
+    from app.core.permissions import TRIAL_ROLE_CODE
+
+    col = {"ai": "ai_used", "doc": "doc_used", "sheet": "sheet_used"}[kind]
+    limit = {"ai": settings.TRIAL_QUOTA_AI, "doc": settings.TRIAL_QUOTA_DOC, "sheet": settings.TRIAL_QUOTA_SHEET}[kind]
+    quota_exceeded = "体验额度已用完（每账号 AI 调用 10 次、文档/表格各 5 份）。欢迎联系我们了解企业版"
+
+    async def _dep(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> User:
+        if current_user.role != TRIAL_ROLE_CODE:
+            return current_user
+        result = await db.execute(
+            text(
+                "INSERT INTO trial_usage (id, user_id, " + col + ", created_at, updated_at) "
+                "VALUES (gen_random_uuid(), :uid, 1, now(), now()) "
+                "ON CONFLICT (user_id) DO UPDATE SET " + col + " = trial_usage." + col + " + 1, updated_at = now() "
+                "RETURNING " + col
+            ),
+            {"uid": current_user.id},
+        )
+        used = result.scalar_one()
+        await db.commit()
+        if used > limit:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=quota_exceeded)
+        return current_user
+
+    return _dep
+
+
 # 迁移期别名：等价 require_permission('system:manage')。
 # 约 40 处 require_admin 将逐步替换为精确权限点后移除——勿长期依赖其"全权"语义。
 require_admin = require_permission(SYSTEM_MANAGE)

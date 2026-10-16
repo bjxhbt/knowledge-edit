@@ -8,6 +8,7 @@ const OUT_DIR_BY_MODE: Record<string, string> = {
   production2: 'kht-prod2',
   xhbt1: 'kht-xhbt1',
   community: 'dist',
+  xhbt2: 'dist-xhbt2',
 }
 
 export default defineConfig(({ mode }) => {
@@ -49,15 +50,19 @@ export default defineConfig(({ mode }) => {
         targets: ['chrome >= 51', 'ie >= 11'],
         additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
       }),
-      // 按构建模式把 index.html 的 favicon 切到对应变体（打包期固化，
-      // 避免浏览器把初始 favicon.svg 锁进标签页缓存、运行时再切不生效）；
-          // href 跟随 VITE_BASE，保证非根路径部署（如 /aiga/）下 favicon 可达
+      // 按构建模式把 index.html 的 favicon 与静态 <title> 打包期固化：
+      // favicon 切对应变体且 href 跟随 VITE_BASE（非根路径部署下可达）；
+      // title 取 VITE_APP_TITLE（缺省文枢），避免首屏闪现旧名或字面占位符
       {
-        name: 'favicon-by-mode',
+        name: 'brand-by-mode',
         transformIndexHtml(html) {
-          const base = (env.VITE_BASE || '/').endsWith('/') ? env.VITE_BASE || '/' : (env.VITE_BASE || '/') + '/'
+          const baseRaw = env.VITE_BASE || '/'
+          const base = baseRaw.endsWith('/') ? baseRaw : baseRaw + '/'
           const fav = mode === 'production' ? { href: 'favicon-portal.ico', type: 'image/x-icon' } : mode === 'production2' || mode === 'development2' ? { href: 'favicon-xtjs.ico', type: 'image/x-icon' } : { href: 'favicon.svg', type: 'image/svg+xml' }
-          return html.replace(/<link\s+rel="icon"[^>]*>/, `<link rel="icon" type="${fav.type}" href="${base}${fav.href}" />`)
+          const title = (env.VITE_APP_TITLE || '').trim() || '文枢'
+          return html
+            .replace(/<link\s+rel="icon"[^>]*>/, `<link rel="icon" type="${fav.type}" href="${base}${fav.href}" />`)
+            .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
         },
       },
     ],

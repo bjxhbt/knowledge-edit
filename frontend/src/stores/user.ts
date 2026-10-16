@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { login as apiLogin, ssoLogin as apiSsoLogin, oauthExchange as apiOauthExchange, cosLogin as apiCosLogin, embedExchange as apiEmbedExchange, getMe, type UserInfo, type SsoDeptCache } from '../api/modules/auth'
+import { register as apiRegister, login as apiLogin, ssoLogin as apiSsoLogin, oauthExchange as apiOauthExchange, cosLogin as apiCosLogin, embedExchange as apiEmbedExchange, getMe, type UserInfo, type SsoDeptCache } from '../api/modules/auth'
 import { STORAGE_KEYS } from '../config/storage'
 import { setActiveBrand } from '../config/branding'
 import { applyTheme } from '../config/themes'
@@ -82,8 +82,8 @@ export const useUserStore = defineStore('user', () => {
     return bootstrapAuth
   }
 
-  async function login(username: string, password: string) {
-    const res = await apiLogin(username, password)
+  async function login(username: string, password: string, captcha?: { captcha_id: string; captcha_code: string }) {
+    const res = await apiLogin(username, password, captcha)
     const data = res.data
     token.value = data.access_token
     setUser(data.user)
@@ -93,6 +93,18 @@ export const useUserStore = defineStore('user', () => {
     dept.value = null
     localStorage.removeItem(STORAGE_KEYS.ssoDept)
     localStorage.removeItem(STORAGE_KEYS.portalHome)
+  }
+
+  /** 体验版注册：成功即登录（返回与登录同构） */
+  async function register(username: string, password: string, display_name?: string, captcha?: { captcha_id: string; captcha_code: string }) {
+    const res = await apiRegister(username, password, display_name, captcha)
+    const data = res.data
+    token.value = data.access_token
+    setUser(data.user)
+    localStorage.setItem(STORAGE_KEYS.token, data.access_token)
+    localStorage.setItem(STORAGE_KEYS.loginType, 'local')
+    loginType.value = 'local'
+    dept.value = null
   }
 
   async function ssoLogin(code: string, redirect_uri: string) {
@@ -193,6 +205,7 @@ export const useUserStore = defineStore('user', () => {
     hasAnyPermission,
     setUser,
     login,
+    register,
     ssoLogin,
     oauthLogin,
     cosLogin,

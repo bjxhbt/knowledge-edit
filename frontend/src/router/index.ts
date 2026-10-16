@@ -16,6 +16,13 @@ const coreTopLevelRoutes = [
     meta: { requiresAuth: false },
   },
   {
+    // 体验版注册页（TRIAL_MODE 演示部署开放；页面加载时向 /auth/register/status 确认，未开放自动回登录页）
+    path: '/register',
+    name: 'register',
+    component: () => import('../views/login/RegisterPage.vue'),
+    meta: { requiresAuth: false },
+  },
+  {
     // 首登强制改密页（本地账号 must_change_password=true 时路由守卫强制跳此）
     path: '/change-password',
     name: 'change-password',

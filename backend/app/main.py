@@ -444,6 +444,7 @@ async def lifespan(app: FastAPI):
     import app.models.collab_yjs_update  # noqa: F401  # Yjs 增量日志（协同 realtime 回放）
     import app.models.document_block_permission  # noqa: F401  # 段落级写权限（owner 手动授权）
     import app.models.api_caller  # noqa: F401  # 开放 API 调用方（FK 依赖 tenants/users）
+    import app.models.trial_usage  # noqa: F401  # 体验版用量计数（TRIAL_MODE 演示部署）
     import app.models.api_call_log  # noqa: F401  # 必须在 api_caller 之后：FK 指向 api_callers
 
     async with engine.begin() as conn:
@@ -593,6 +594,7 @@ async def lifespan(app: FastAPI):
         await conn.execute(text(
             "ALTER TABLE api_callers ADD COLUMN IF NOT EXISTS public_base VARCHAR(500)"
         ))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS discoverable BOOLEAN NOT NULL DEFAULT true"))
         # ── 文档来源标记 + 文档中台对接字段（幂等键 external_id、同步基线哈希/版本号）──
         await conn.execute(text(
             "ALTER TABLE documents ADD COLUMN IF NOT EXISTS source VARCHAR(20) NOT NULL DEFAULT 'manual'"
@@ -764,6 +766,25 @@ async def lifespan(app: FastAPI):
             text("UPDATE roles SET permissions = cast(:ta AS jsonb) WHERE code = :c"),
             {"ta": _rbac_json.dumps(TENANT_ADMIN_PERMISSIONS), "c": TENANT_ADMIN_CODE},
         )
+
+        # 体验版角色（仅 TRIAL_MODE 演示部署）：使用类权限 + 配额限制，每次启动对齐
+        if settings.TRIAL_MODE:
+            await conn.execute(
+                text(
+                    "INSERT INTO roles (id, name, code, description, permissions, is_system, created_at, updated_at) "
+                    "VALUES (gen_random_uuid(), '体验用户', :trial_code, '在线体验账号：使用类功能，配额限制', "
+                    "cast(:trial_perms AS jsonb), true, now(), now()) "
+                    "ON CONFLICT (code) DO NOTHING"
+                ),
+                {
+                    "trial_code": "trial",
+                    "trial_perms": _rbac_json.dumps([p for p in USE_PERMISSIONS if p in set(_enabled_perms)]),
+                },
+            )
+            await conn.execute(
+                text("UPDATE roles SET permissions = cast(:t AS jsonb) WHERE code = :c"),
+                {"t": _rbac_json.dumps([p for p in USE_PERMISSIONS if p in set(_enabled_perms)]), "c": "trial"},
+            )
 
         # IAM 认证中心角色：AUTH_CENTER_BASE 配置时按 IAM_ROLES 全量 seed，
         # roleKey ↔ code 直接对齐（细粒度 7 个功能域角色 + 2 个便捷全量角色，
@@ -1598,7 +1619,12 @@ async def lifespan(app: FastAPI):
             pass
 
 
-app = FastAPI(title=settings.APP_NAME, lifespan=lifespan)
+# 体验部署不暴露 API Schema（/docs /redoc /openapi.json）：公网 strangers 可借此
+# 枚举全部端点与参数形状，属于无谓的攻击面放大；内部部署保留便于联调。
+_schema_kwargs = (
+    {} if not settings.TRIAL_MODE else {"docs_url": None, "redoc_url": None, "openapi_url": None}
+)
+app = FastAPI(title=settings.APP_NAME, lifespan=lifespan, **_schema_kwargs)
 
 app.add_middleware(
     CORSMiddleware,
@@ -1616,15 +1642,41 @@ if module_enabled("iam"):
 
     app.include_router(iam_sync_router, prefix="/api/iam", tags=["iam"])
 
+class AttachmentStaticFiles(StaticFiles):
+    """上传静态服务加固：svg/html/xml 等可执行标记类强制按二进制下载返回。
+
+    上传接口不限文件类型（知识库附件/图片本就多样），若按原类型内联服务，
+    直开上传的 svg/html 即同源执行脚本，可窃取 localStorage 凭证造成存储型 XSS；
+    强制 octet-stream 后浏览器只下载不执行。<img>/<embed> 引用不受影响。
+    """
+
+    _FORCE_DOWNLOAD_TYPES = {
+        ".svg": "application/octet-stream",
+        ".svgz": "application/octet-stream",
+        ".html": "application/octet-stream",
+        ".htm": "application/octet-stream",
+        ".xhtml": "application/octet-stream",
+        ".xml": "text/plain",
+    }
+
+    def file_response(self, full_path: os.PathLike | str, stat_result, scope, status_code: int = 200):
+        response = super().file_response(full_path, stat_result, scope, status_code)
+        forced = self._FORCE_DOWNLOAD_TYPES.get(os.path.splitext(str(full_path))[1].lower())
+        if forced:
+            response.headers["Content-Type"] = forced
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        return response
+
+
 # Serve uploaded images as static files
 _upload_dir = os.path.abspath(settings.UPLOAD_DIR)
 os.makedirs(os.path.join(_upload_dir, "images"), exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=_upload_dir), name="uploads")
+app.mount("/uploads", AttachmentStaticFiles(directory=_upload_dir), name="uploads")
 
 # 知识库图片/附件静态文件服务（正文 HTML 中附件 URL 前缀指向此目录，见挂载路径）
 _kh_dir = os.path.abspath(settings.FILE_BASE_DIR)
 os.makedirs(_kh_dir, exist_ok=True)
-app.mount("/kht-files", StaticFiles(directory=_kh_dir), name="kht-files")
+app.mount("/kht-files", AttachmentStaticFiles(directory=_kh_dir), name="kht-files")
 
 # 知识库新建内容上传目录（FILE_BASE_DIR 下子目录，随附件目录卷映射到宿主机）
 _kb_upload_dir = os.path.join(_kh_dir, settings.KB_UPLOAD_SUBDIR)

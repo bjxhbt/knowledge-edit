@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime
+import uuid
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel
@@ -570,6 +571,14 @@ async def get_admin_logs(
     return {"data": data, "total": total, "page": page, "page_size": page_size}
 
 
+def _parse_record_id(record_id: str) -> uuid.UUID:
+    """路径段转记录 id：非 UUID 一律 404（否则 asyncpg 绑定报 500）。"""
+    try:
+        return uuid.UUID(record_id)
+    except ValueError:
+        raise HTTPException(404, "记录不存在")
+
+
 @router.get("/{record_id}")
 async def get_operation(
     record_id: str,
@@ -577,7 +586,7 @@ async def get_operation(
     current_user: User = Depends(get_current_user),
 ):
     """Get a single operation record with full metadata."""
-    record = await db.get(OperationRecord, record_id)
+    record = await db.get(OperationRecord, _parse_record_id(record_id))
     if not record:
         raise HTTPException(404, "记录不存在")
     if record.user_id != current_user.id:
@@ -601,7 +610,7 @@ async def delete_operation(
     current_user: User = Depends(get_current_user),
 ):
     """Delete a single operation record."""
-    record = await db.get(OperationRecord, record_id)
+    record = await db.get(OperationRecord, _parse_record_id(record_id))
     if not record:
         raise HTTPException(404, "记录不存在")
     if record.user_id != current_user.id:
@@ -623,7 +632,7 @@ async def update_operation_metadata(
     current_user: User = Depends(get_current_user),
 ):
     """Merge new fields into an existing operation record's metadata."""
-    record = await db.get(OperationRecord, record_id)
+    record = await db.get(OperationRecord, _parse_record_id(record_id))
     if not record:
         raise HTTPException(404, "记录不存在")
     if record.user_id != current_user.id:

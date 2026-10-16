@@ -19,6 +19,7 @@
     "build:dev2": "vue-tsc -b && vite build --mode development2",
     "build:xhbt1": "vue-tsc -b && vite build --mode xhbt1",
     "build:community": "vue-tsc -b && vite build --mode community",
+    "build:xhbt2": "vue-tsc -b && vite build --mode xhbt2",
     "build:no-kb": "vue-tsc -b && vite build --mode no-kb",
     "build:no-collab": "vue-tsc -b && vite build --mode no-collab",
     "build:editor": "vue-tsc -b && vite build --mode editor",

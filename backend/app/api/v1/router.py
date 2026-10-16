@@ -9,9 +9,10 @@
 
 去掉某模块后：对应路由不挂载（接口 404），且相关重依赖不被 import。
 """
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.core.config import module_enabled
+from app.core.deps import enforce_trial_quota
 
 # ── core 模块（恒挂载，不参与裁剪） ─────────────────────────────
 from app.api.v1.auth import router as auth_router
@@ -78,9 +79,11 @@ if module_enabled("ai"):
     from app.api.v1.ai_rewrite import router as ai_rewrite_router
     from app.api.v1.prompt_templates import router as prompt_templates_router
 
-    api_router.include_router(generation_router, prefix="/generation", tags=["generation"])
-    api_router.include_router(proofread_router, prefix="/proofread", tags=["proofread"])
-    api_router.include_router(ai_rewrite_router, prefix="/ai", tags=["ai"])
+    # AI 生成/校对/改写挂体验配额（trial 角色每账号 10 次；其他角色直通）
+    trial_ai_quota = Depends(enforce_trial_quota("ai"))
+    api_router.include_router(generation_router, prefix="/generation", tags=["generation"], dependencies=[trial_ai_quota])
+    api_router.include_router(proofread_router, prefix="/proofread", tags=["proofread"], dependencies=[trial_ai_quota])
+    api_router.include_router(ai_rewrite_router, prefix="/ai", tags=["ai"], dependencies=[trial_ai_quota])
     api_router.include_router(prompt_templates_router, prefix="/prompt-templates", tags=["prompt-templates"])
 
 # ── collab 模块 ─────────────────────────────────────────────────
@@ -113,4 +116,4 @@ if module_enabled("knowledge"):
     api_router.include_router(plagiarism_router, prefix="/plagiarism", tags=["plagiarism"])
     api_router.include_router(read_history_router, prefix="/read-history", tags=["read-history"])
     api_router.include_router(classifications_router, prefix="/classifications", tags=["classifications"])
-    api_router.include_router(chat_router, prefix="/chat", tags=["chat"])
+    api_router.include_router(chat_router, prefix="/chat", tags=["chat"], dependencies=[Depends(enforce_trial_quota("ai"))])

@@ -234,3 +234,7 @@ backend/_kk_preview_test/
 /console_test.xlsx
 
 /dist/
+frontend/dist-xhbt2/
+docker/dockerMIT/.env
+docker/dockerMIT/.env.xhbt2
+docker/dockerMIT/images/

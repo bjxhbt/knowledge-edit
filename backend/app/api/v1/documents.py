@@ -21,7 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.reviews import ACTIVE_STATUSES, get_active_review_request, get_round_track_version
 from app.core.config import settings
-from app.core.deps import get_db, require_permission, tenant_scope
+from app.core.deps import enforce_trial_quota, get_db, require_permission, tenant_scope
 from app.core.permissions import DOC_EDIT
 from app.models.document import Document
 from app.models.document_collaborator import DocumentCollaborator
@@ -59,6 +59,9 @@ async def upload_image(file: UploadFile, _user: User = Depends(require_permissio
     data = await file.read()
     if not data:
         raise HTTPException(400, "文件内容为空")
+    # nginx 侧有 50m 上限，这里收紧到图片合理尺寸：直连后端端口时此处是唯一闸门
+    if len(data) > 10 * 1024 * 1024:
+        raise HTTPException(413, "图片不能超过 10MB")
     ext = (file.filename.rsplit(".", 1)
            [-1] if "." in file.filename else "png").lower()
     if ext not in ("png", "jpg", "jpeg", "gif", "webp", "bmp"):
@@ -159,6 +162,8 @@ async def create_document(
     body: DocumentCreate,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_permission(DOC_EDIT)),
+    # 体验版文档创建配额（trial 角色计数限次，其他角色直通）。曾漏接致 12 并发全部建成功。
+    _quota: None = Depends(enforce_trial_quota("doc")),
 ):
     doc = Document(
         user_id=current_user.id,
@@ -296,6 +301,12 @@ async def search_users(
     # 隔离：SSO/协同办公用户一律不返回本地内部用户（即便直接调本接口）
     if current_user.sso_subject is not None:
         return []
+    # 体验版防枚举：选人不允许空/过短查询全列租户用户，通配符不参与匹配——
+    # 陌生人必须精确输入目标用户名/昵称片段才可能被搜到。内部部署保持原体验。
+    if settings.TRIAL_MODE:
+        q = q.replace("%", "").replace("_", "").strip()
+        if len(q) < 2:
+            return []
     # 公共过滤：活跃、排除自己、仅本地账号、强制本租户（不用 tenant_scope——其对超管
     # 返回 None 即跨租户全可见，会把他租户用户列进选人候选）
     _common = [
@@ -303,6 +314,7 @@ async def search_users(
         User.id != current_user.id,
         User.sso_subject.is_(None),  # 本地搜索排除 SSO 占位账号（隔离）
         User.tenant_id == current_user.tenant_id,  # 强制本租户（扁平归属，每用户必属一租户）
+        User.discoverable == True,  # 隐私开关：关闭者不出现在协作者选人结果
     ]
     if not q or len(q) < 1:
         # 返回所有活跃用户（排除自己）
@@ -506,6 +518,8 @@ async def create_excel_doc(
     body: ExcelDocCreateIn,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_permission(DOC_EDIT)),
+    # 体验版表格创建配额：与文档分开计数
+    _quota: None = Depends(enforce_trial_quota("sheet")),
 ):
     """新建表格文档（doc_type=excel）；传 xlsx_base64 即导入原件（前端解析建稿）。"""
     metadata: dict = {}

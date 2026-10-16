@@ -9,6 +9,7 @@ export interface UserInfo {
   role_code: string | null
   role_name: string | null
   is_active: boolean
+  discoverable: boolean
   sso_subject: string | null // 非 null 表示 SSO/协同办公用户（无本地密码，禁用重置密码）
   source: 'local' | 'sso' | 'cos'
   permissions: string[]
@@ -50,8 +51,41 @@ export interface UserListResult {
   page_size: number
 }
 
-export function login(username: string, password: string) {
-  return request.post<LoginResult>('/auth/login', { username, password })
+export interface CaptchaResult {
+  captcha_id: string
+  image_base64: string
+  ttl_seconds: number
+}
+
+/** 图形验证码（体验模式注册/登录用），一次性消费 */
+export function getCaptcha() {
+  return request.get<CaptchaResult>('/auth/captcha')
+}
+
+/** 用户名占用即时检测（注册页防抖调用；注册时服务端仍会最终校验） */
+export function checkUsername(username: string) {
+  return request.get<{ available: boolean; reason: string | null }>('/auth/check-username', {
+    params: { username },
+  })
+}
+
+/** 自服务协作可发现性开关：关=不出现在协作者选人搜索 */
+export function setDiscoverability(enabled: boolean) {
+  return request.patch('/auth/me/discoverability', { enabled })
+}
+
+export function login(username: string, password: string, captcha?: { captcha_id: string; captcha_code: string }) {
+  return request.post<LoginResult>('/auth/login', { username, password, ...captcha })
+}
+
+/** 体验版注册（仅 TRIAL_MODE 演示部署开放，返回与登录同构，可直接进入系统） */
+export function register(username: string, password: string, display_name?: string, captcha?: { captcha_id: string; captcha_code: string }) {
+  return request.post<LoginResult>('/auth/trial-register', { username, password, display_name, ...captcha })
+}
+
+/** 体验版注册开放状态（登录页显隐注册入口） */
+export function registerStatus() {
+  return request.get<{ enabled: boolean }>('/auth/register/status')
 }
 
 export function ssoLogin(code: string, redirect_uri: string) {

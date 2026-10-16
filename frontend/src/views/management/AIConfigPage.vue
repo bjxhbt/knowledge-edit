@@ -537,8 +537,8 @@
               <el-select v-model="providerForm.model" filterable allow-create default-first-option :placeholder="providerDialogKind === 'rerank' ? '输入精排模型名称' : '选择或输入模型名称'" style="flex: 1">
                 <el-option v-for="m in availableModels" :key="m.id" :label="m.id" :value="m.id" />
               </el-select>
-              <!-- 精排无独立模型列表接口，不支持拉取，模型名手输 -->
-              <el-button v-if="providerDialogKind !== 'rerank'" @click="handleFetchDialogModels" :loading="fetchingModels">获取模型</el-button>
+              <!-- 精排走网关通用 /models 列表，与对话/向量一致 -->
+              <el-button @click="handleFetchDialogModels" :loading="fetchingModels">获取模型</el-button>
             </div>
           </el-form-item>
           <el-form-item v-if="!editingDialogId" label="设为当前使用">
@@ -590,6 +590,7 @@ import {
   deleteRerankProvider,
   activateRerankProvider,
   testRerankProviderConnection,
+  fetchRerankProviderModels,
   type AIProvider,
   type EmbeddingProvider,
   type CorrectionProvider,
@@ -634,7 +635,7 @@ const dialogBasePlaceholder = computed(
       chat: '如 https://open.bigmodel.cn/api/paas/v4，填到版本号为止（勿含 /chat/completions）',
       emb: '如 https://open.bigmodel.cn/api/paas/v4，填到版本号为止（勿含 /embeddings）',
       correction: 'http://127.0.0.1:8000',
-      rerank: 'http://127.0.0.1:9997，填到端口号为止（勿含 /v1/rerank）',
+      rerank: '如 http://host:port/v1，填到版本号为止（填完整 /v1/rerank 也可）',
     })[providerDialogKind.value],
 )
 
@@ -915,7 +916,7 @@ async function handleFetchDialogModels() {
       }
       const res = await fetchProviderModels(editingProviderId.value)
       availableModels.value = res.data
-    } else {
+    } else if (kind === 'emb') {
       if (editingEmbId.value) {
         const data: Record<string, string> = {
           name: providerForm.name,
@@ -937,6 +938,29 @@ async function handleFetchDialogModels() {
         await loadEmbProviders()
       }
       const res = await fetchEmbProviderModels(editingEmbId.value)
+      availableModels.value = res.data
+    } else if (kind === 'rerank') {
+      if (editingRerankId.value) {
+        const data: Record<string, string> = {
+          name: providerForm.name,
+          api_base: providerForm.api_base,
+          model: providerForm.model,
+        }
+        if (providerForm.api_key) data.api_key = providerForm.api_key
+        await updateRerankProvider(editingRerankId.value, data)
+        await loadRerankProviders()
+      } else {
+        const res = await createRerankProvider({
+          name: providerForm.name || '临时精排服务商',
+          api_base: providerForm.api_base,
+          api_key: providerForm.api_key || undefined,
+          model: providerForm.model || 'unknown',
+          is_active: false,
+        })
+        editingRerankId.value = res.data.id
+        await loadRerankProviders()
+      }
+      const res = await fetchRerankProviderModels(editingRerankId.value)
       availableModels.value = res.data
     }
     if (availableModels.value.length === 0) ElMessage.warning('未发现模型')

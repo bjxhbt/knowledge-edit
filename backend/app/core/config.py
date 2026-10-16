@@ -22,6 +22,14 @@ class Settings(BaseSettings):
     # 社区版（开源导出） editor,ai —— 见 scripts/export_community.py 与《开源与商业化实施方案》
     ENABLED_MODULES: str = "editor,ai,collab,knowledge,openapi,iam,sso,cos,docassist"
 
+    # ── 体验版（在线演示站）：注册制 + 配额 + 体验角色，仅演示部署开启 ──
+    TRIAL_MODE: bool = False
+    TRIAL_QUOTA_AI: int = 10        # AI 调用（生成/改写/校对/问答合计）每账号
+    TRIAL_QUOTA_DOC: int = 5        # 文档创建每账号
+    TRIAL_QUOTA_SHEET: int = 5      # 表格创建每账号
+    TRIAL_MAX_USERS: int = 500      # 体验账号总量上限（防滥用兜底）
+    TRIAL_REGISTER_PER_IP_DAILY: int = 3  # 同一 IP 每日注册次数上限
+
     DATABASE_URL: str = "postgresql+asyncpg://aiga:aiga_dev@localhost:5432/ai_gov_assistant"
 
     CHROMA_HOST: str = "localhost"

@@ -3,11 +3,7 @@
     <el-aside :width="isCollapsed ? '64px' : '220px'" class="layout-aside">
       <div v-if="!uiStore.isPortal" class="logo-area">
         <div class="logo-icon">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="28" height="28" rx="6" fill="currentColor" />
-            <path d="M7 8h14v2H7zm0 5h10v2H7zm0 5h12v2H7z" fill="#fff" />
-            <circle cx="21" cy="18" r="3" fill="#fff" opacity="0.8" />
-          </svg>
+          <img :src="brandMarkSrc" alt="" />
         </div>
         <span v-if="!isCollapsed" class="logo-text">{{ APP_NAME }}</span>
       </div>
@@ -66,45 +62,45 @@
           <div v-if="!isCollapsed" class="menu-divider" />
           <div v-if="!isCollapsed" class="menu-group-label">系统管理</div>
 
-          <el-menu-item v-if="userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage'])" index="/settings" data-route="/settings">
+          <el-menu-item v-if="userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage']) || isTrialUser" :disabled="isTrialUser && !userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage'])" index="/settings" data-route="/settings">
             <el-icon><Settings /></el-icon>
-            <template #title>系统设置</template>
+            <template #title>系统设置</template><span v-if="isTrialUser && !userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage'])" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="userStore.hasPermission('log:view')" index="/log-management" data-route="/log-management">
+          <el-menu-item v-if="userStore.hasPermission('log:view') || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('log:view')" index="/log-management" data-route="/log-management">
             <el-icon><ScrollText /></el-icon>
-            <template #title>日志管理</template>
+            <template #title>日志管理</template><span v-if="isTrialUser && !userStore.hasPermission('log:view')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="userStore.hasPermission('ai:config')" index="/ai-config" data-route="/ai-config">
+          <el-menu-item v-if="userStore.hasPermission('ai:config') || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('ai:config')" index="/ai-config" data-route="/ai-config">
             <el-icon><Cpu /></el-icon>
-            <template #title>AI 配置</template>
+            <template #title>AI 配置</template><span v-if="isTrialUser && !userStore.hasPermission('ai:config')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="canShowSearchDebug" index="/search-debug" data-route="/search-debug">
+          <el-menu-item v-if="canShowSearchDebug || isTrialUser" :disabled="isTrialUser && !canShowSearchDebug" index="/search-debug" data-route="/search-debug">
             <el-icon><FlaskConical /></el-icon>
-            <template #title>检索调试</template>
+            <template #title>检索调试</template><span v-if="isTrialUser && !canShowSearchDebug" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="isModuleEnabled('openapi') && userStore.hasPermission('openapi:manage')" index="/openapi-manage" data-route="/openapi-manage">
+          <el-menu-item v-if="(isModuleEnabled('openapi') && userStore.hasPermission('openapi:manage')) || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('openapi:manage')" index="/openapi-manage" data-route="/openapi-manage">
             <el-icon><Webhook /></el-icon>
-            <template #title>API 接口管理</template>
+            <template #title>API 接口管理</template><span v-if="isTrialUser && !userStore.hasPermission('openapi:manage')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="isModuleEnabled('ai') && userStore.hasPermission('prompt:manage')" index="/prompt-templates" data-route="/prompt-templates">
+          <el-menu-item v-if="(isModuleEnabled('ai') && userStore.hasPermission('prompt:manage')) || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('prompt:manage')" index="/prompt-templates" data-route="/prompt-templates">
             <el-icon><Terminal /></el-icon>
-            <template #title>提示词管理</template>
+            <template #title>提示词管理</template><span v-if="isTrialUser && !userStore.hasPermission('prompt:manage')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="canShowSearchTerms" index="/search-terms" data-route="/search-terms">
+          <el-menu-item v-if="canShowSearchTerms || isTrialUser" :disabled="isTrialUser && !canShowSearchTerms" index="/search-terms" data-route="/search-terms">
             <el-icon><TextSearch /></el-icon>
-            <template #title>检索词管理</template>
+            <template #title>检索词管理</template><span v-if="isTrialUser && !canShowSearchTerms" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="canShowKnowledgeBaseMenu" index="/knowledge-base" data-route="/knowledge-base">
+          <el-menu-item v-if="canShowKnowledgeBaseMenu || isTrialUser" :disabled="isTrialUser && !canShowKnowledgeBaseMenu" index="/knowledge-base" data-route="/knowledge-base">
             <el-icon><FolderOpen /></el-icon>
-            <template #title>知识库</template>
+            <template #title>知识库</template><span v-if="isTrialUser && !canShowKnowledgeBaseMenu" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="isModuleEnabled('knowledge') && userStore.hasPermission('classification:manage')" index="/classification-dict" data-route="/classification-dict">
+          <el-menu-item v-if="(isModuleEnabled('knowledge') && userStore.hasPermission('classification:manage')) || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('classification:manage')" index="/classification-dict" data-route="/classification-dict">
             <el-icon><BookA /></el-icon>
-            <template #title>知识库字典管理</template>
+            <template #title>知识库字典管理</template><span v-if="isTrialUser && !userStore.hasPermission('classification:manage')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="isModuleEnabled('editor') && userStore.hasPermission('format_template:manage')" index="/format-templates" data-route="/format-templates">
+          <el-menu-item v-if="(isModuleEnabled('editor') && userStore.hasPermission('format_template:manage')) || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('format_template:manage')" index="/format-templates" data-route="/format-templates">
             <el-icon><LayoutTemplate /></el-icon>
-            <template #title>排版模板管理</template>
+            <template #title>排版模板管理</template><span v-if="isTrialUser && !userStore.hasPermission('format_template:manage')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
         </template>
       </el-menu>
@@ -165,6 +161,9 @@
               >
               <el-dropdown-item v-if="!userStore.isSso" command="changePassword"
                 ><el-icon><Lock /></el-icon>修改密码</el-dropdown-item
+              >
+              <el-dropdown-item v-if="!userStore.isSso" command="toggleDiscoverable"
+                ><el-icon><Eye /></el-icon>协作可被搜索：{{ userStore.user?.discoverable === false ? '关' : '开' }}</el-dropdown-item
               >
               <el-dropdown-item command="logout" :divided="!userStore.isSso"
                 ><el-icon><LogOut /></el-icon><span>{{ userStore.isSso ? '返回主系统' : '退出登录' }}</span></el-dropdown-item
@@ -239,14 +238,17 @@
 import { ref, computed, reactive, onBeforeUnmount, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { House, PenLine, Users, Sparkles, MessageCircle, Search, SpellCheck, FileDiff, FileSearch, Settings, ScrollText, Cpu, Webhook, Terminal, TextSearch, FlaskConical, FolderOpen, BookA, LayoutTemplate, ChevronsLeft, ChevronsRight, RefreshCw, Paintbrush, Check, CircleUserRound, ChevronDown, Lock, LogOut } from 'lucide-vue-next'
+import { House, PenLine, Users, Sparkles, MessageCircle, Search, SpellCheck, FileDiff, FileSearch, Settings, ScrollText, Cpu, Webhook, Terminal, TextSearch, FlaskConical, FolderOpen, BookA, LayoutTemplate, ChevronsLeft, ChevronsRight, RefreshCw, Paintbrush, Check, CircleUserRound, ChevronDown, Lock, LogOut, Eye } from 'lucide-vue-next'
 import { APP_NAME, FOOTER_KJB, FOOTER_XTJS } from '../config/app'
+
+// 侧边栏统一品牌标（与 favicon/登录/注册页同源），按部署前缀取 public 产物
+const brandMarkSrc = `${import.meta.env.BASE_URL}logo-mark.svg`
 import { getExitTarget } from '../config/exit'
 import { isModuleEnabled } from '../config/modules'
 import { useUserStore } from '../stores/user'
 import { useUiStore } from '../stores/ui'
 import { useTheme, useDarkMode, themeSwitchAdminOnly } from '../config/themes'
-import { changePassword } from '../api/modules/auth'
+import { changePassword, setDiscoverability } from '../api/modules/auth'
 import { canShowKnowledgeBase, canShowKnowledgeSearch, canShowSearchTermManage } from '../utils/knowledgeMenuPermission'
 import { prefetchRoutes, queueIdlePrefetch } from '../utils/routePrefetch'
 import { popperZoomOptions } from '../utils/popperZoom'
@@ -264,6 +266,7 @@ import { getApiErrorMessage } from '../api/request'
 const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
+const isTrialUser = computed(() => userStore.user?.role_code === 'trial')
 const uiStore = useUiStore()
 const { theme: currentTheme, options: themeOptions, applyTheme } = useTheme()
 // ===== 系统设置（用户下拉入口）：暗黑模式独立开关 + 键盘模式（焦点轮廓） =====
@@ -471,6 +474,14 @@ async function handleUserCommand(command: string) {
     }
   } else if (command === 'changePassword') {
     showPasswordDialog.value = true
+  } else if (command === 'toggleDiscoverable') {
+    const enabled = userStore.user?.discoverable === false
+    setDiscoverability(enabled)
+      .then(() => {
+        if (userStore.user) userStore.user.discoverable = enabled
+        ElMessage.success(enabled ? '已允许出现在协作者搜索中' : '已隐藏：不再出现在协作者搜索中')
+      })
+      .catch(() => ElMessage.error('设置失败'))
   }
 }
 
@@ -524,6 +535,20 @@ async function handleChangePassword() {
 </script>
 
 <style scoped>
+/* 体验版：置灰企业/管理菜单 + 角标 */
+.sidebar-menu :deep(.el-menu-item.menu-locked),
+.sidebar-menu :deep(.el-menu-item.menu-locked .el-icon) {
+  opacity: 0.45;
+}
+.menu-lock-badge {
+  float: right;
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--el-color-primary-light-5, #a0cfff);
+  color: var(--el-color-primary, #409eff);
+}
 /* 系统设置弹窗条目：左说明右开关 */
 .settings-form {
   display: flex;
@@ -607,6 +632,12 @@ async function handleChangePassword() {
   align-items: center;
   justify-content: center;
   color: var(--color-primary);
+}
+
+.logo-icon img {
+  display: block;
+  width: 28px;
+  height: 28px;
 }
 
 .logo-text {

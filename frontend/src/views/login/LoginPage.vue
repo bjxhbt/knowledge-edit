@@ -45,6 +45,10 @@
     <!-- 表单区 -->
     <main class="login-main">
       <div class="login-card">
+        <div class="login-card__brand">
+          <img :src="loginLogoSrc" alt="" />
+          <span>{{ brand.productName }}</span>
+        </div>
         <p class="login-lead">请登录以继续使用</p>
 
         <el-form ref="formRef" :model="form" :rules="rules" @submit.prevent="handleLogin" class="login-form">
@@ -57,9 +61,21 @@
           <el-form-item>
             <el-checkbox v-model="rememberMe">记住用户名</el-checkbox>
           </el-form-item>
+          <el-form-item v-if="captchaEnabled">
+            <div class="captcha-row">
+              <el-input v-model="captchaCode" placeholder="图形验证码" maxlength="4" size="large" />
+              <img v-if="captchaImage" :src="captchaImage" class="captcha-img" title="看不清？点击刷新" @click="refreshCaptcha" alt="验证码" />
+              <span v-else class="captcha-img captcha-loading">…</span>
+            </div>
+          </el-form-item>
           <el-form-item>
             <el-button type="primary" size="large" :loading="loading" :disabled="loading" class="login-btn" @click="handleLogin">
               <span>{{ loading ? '登录中...' : '登 录' }}</span>
+            </el-button>
+          </el-form-item>
+          <el-form-item v-if="registerEnabled">
+            <el-button size="large" class="sso-btn" @click="router.push('/register')">
+              <span>注册体验账号</span>
             </el-button>
           </el-form-item>
           <template v-if="ssoEntryEnabled || iamEnabled">
@@ -93,7 +109,8 @@ import { ElMessage } from 'element-plus'
 import { User, Lock, Connection, EditPen, MagicStick } from '@element-plus/icons-vue'
 import { useUserStore } from '../../stores/user'
 import { APP_NAME } from '../../config/app'
-import { useBranding } from '../../config/branding'
+import { useBranding, brandLogoSrc } from '../../config/branding'
+import { registerStatus, getCaptcha } from '../../api/modules/auth'
 import { redirectToSsoAuth, ssoEntryEnabled, stashSsoReturnUrl } from '../../config/sso'
 import { redirectToOauthAuth, iamEnabled } from '../../config/iam'
 import { cosEnabled, getCosLoginUrl } from '../../config/cos'
@@ -110,6 +127,29 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 const { brand } = useBranding()
+const loginLogoSrc = computed(() => brandLogoSrc(brand.value))
+const registerEnabled = ref(false)
+const captchaEnabled = ref(false)
+const captchaId = ref('')
+const captchaImage = ref('')
+const captchaCode = ref('')
+
+async function refreshCaptcha() {
+  try {
+    const res = await getCaptcha()
+    captchaId.value = res.data.captcha_id
+    captchaImage.value = res.data.image_base64
+  } catch {
+    /* 忽略：提交时服务端会给出明确提示 */
+  }
+}
+void registerStatus()
+  .then(r => {
+    registerEnabled.value = !!r.data?.enabled
+    captchaEnabled.value = registerEnabled.value
+    if (captchaEnabled.value) void refreshCaptcha()
+  })
+  .catch(() => {})
 const formRef = ref()
 const loading = ref(false)
 const rememberMe = ref(localStorage.getItem(STORAGE_KEYS.rememberUsername) === 'true')
@@ -134,7 +174,7 @@ async function handleLogin() {
 
   loading.value = true
   try {
-    await userStore.login(form.username, form.password)
+    await userStore.login(form.username, form.password, captchaEnabled.value ? { captcha_id: captchaId.value, captcha_code: captchaCode.value } : undefined)
     if (rememberMe.value) {
       localStorage.setItem(STORAGE_KEYS.savedUsername, form.username)
       localStorage.setItem(STORAGE_KEYS.rememberUsername, 'true')
@@ -153,6 +193,10 @@ async function handleLogin() {
   } catch (e: any) {
     const msg = getApiErrorMessage(e, '登录失败，请检查用户名和密码')
     ElMessage.error(msg)
+    if (captchaEnabled.value) {
+      void refreshCaptcha()
+      captchaCode.value = ''
+    }
   } finally {
     loading.value = false
   }
@@ -463,6 +507,27 @@ function handleCos() {
     0 18px 44px -12px rgba(16, 24, 40, 0.14);
 }
 
+.login-card__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.login-card__brand img {
+  width: 34px;
+  height: 34px;
+  display: block;
+}
+
+.login-card__brand span {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--el-text-color-primary);
+}
+
 .login-lead {
   margin: 0 0 24px;
   text-align: center;
@@ -488,6 +553,25 @@ function handleCos() {
 .login-btn:not(:disabled):hover {
   transform: translateY(-1px);
   box-shadow: 0 8px 18px -6px rgba(44, 115, 195, 0.5);
+}
+
+.captcha-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  align-items: center;
+}
+
+.captcha-img {
+  height: 40px;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.captcha-loading {
+  width: 110px;
+  text-align: center;
 }
 
 .sso-divider {

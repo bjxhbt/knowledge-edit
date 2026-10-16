@@ -2,20 +2,22 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import uuid
 from datetime import datetime, timedelta, timezone
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
 from app.core.config import settings
 from app.core.deps import get_current_user, get_default_tenant_id, is_super_admin, require_permission, tenant_scope
 from app.core.deps import get_db
-from app.core.permissions import SUPER_ADMIN_CODE, USER_MANAGE, USER_ROLE_CODE
+from app.core.permissions import USER_MANAGE, USER_ROLE_CODE
 from app.core.rbac import (
     assert_user_manage_invariant,
     legacy_role_to_code,
@@ -38,9 +40,16 @@ router = APIRouter()
 
 # ---- Schemas ----
 
+class CaptchaRequest(BaseModel):
+    captcha_id: str = Field(min_length=16, max_length=256)
+    captcha_code: str = Field(min_length=4, max_length=4)
+
+
 class LoginRequest(BaseModel):
     username: str
     password: str
+    captcha_id: str | None = Field(None, min_length=16, max_length=256)
+    captcha_code: str | None = Field(None, min_length=4, max_length=4)
 
 
 class LoginResponse(BaseModel):
@@ -106,6 +115,7 @@ class UpdateUserRequest(BaseModel):
     role_id: uuid.UUID | None = None
     tenant_id: uuid.UUID | None = None  # 仅平台超管可改用户租户
     department_id: uuid.UUID | None = None  # 变更部门：传 id 换绑；传 null 清除（未传不处理）
+    discoverable: bool | None = None  # 协作可发现性开关
 
 
 def _user_source(sso_subject: str | None) -> str:
@@ -126,6 +136,7 @@ class UserOut(BaseModel):
     role_code: str | None = None
     role_name: str | None = None
     is_active: bool
+    discoverable: bool = True  # 协作可发现性：关=不出现在协作者选人搜索
     sso_subject: str | None = None  # 登录来源标识（SSO/COS 用户无本地密码，禁用 reset-password）
     source: str = "local"
     permissions: list[str] = []  # 当前角色权限点（实时取自 role.permissions）
@@ -161,6 +172,8 @@ class UserOut(BaseModel):
                 "role_code": role.code if role else None,
                 "role_name": role.name if role else None,
                 "is_active": data.is_active,
+                # 列属性已随查询加载，取真实值（缺键会让 UserOut 默认 True 谎报开关状态）
+                "discoverable": data.__dict__.get("discoverable", True),
                 "sso_subject": data.sso_subject,
                 "source": _user_source(data.sso_subject),
                 "permissions": list((role.permissions or []) if role else []),
@@ -182,6 +195,7 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(User).options(joinedload(User.rbac_role), joinedload(User.tenant), selectinload(User.user_departments)).where(User.username == body.username)
     )
+    await _require_captcha(db, body.captcha_id, body.captcha_code)
     user = result.scalar_one_or_none()
     if not user or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="用户名或密码错误")
@@ -193,6 +207,282 @@ async def login(body: LoginRequest, db: AsyncSession = Depends(get_db)):
         access_token=token,
         user=UserOut.model_validate(user),
     )
+
+
+class TrialRegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.@\-]+$")
+    password: str = Field(min_length=8, max_length=64)
+    display_name: str | None = Field(None, max_length=50)
+    captcha_id: str = Field(min_length=16, max_length=256)
+    captcha_code: str = Field(min_length=4, max_length=4)
+
+
+_CAPTCHA_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"  # 去除易混字符 0O1I
+_CAPTCHA_TTL_SECONDS = 300
+
+
+def _captcha_sign(payload: str) -> str:
+    """无状态验证码票据：payload HMAC 签名（密钥复用 JWT_SECRET），免建共享存储。"""
+    import hashlib
+    import hmac as _hmac
+
+    return _hmac.new(settings.JWT_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()
+
+
+async def _verify_captcha(db: AsyncSession, captcha_id: str, captcha_code: str) -> None:
+    """校验图形验证码并标记一次性消费；失败/过期/重放统一 400（不区分原因，避免探测）。"""
+    import base64
+    import hashlib
+    import hmac as _hmac
+    import json as _json
+
+    from app.models.trial_usage import CaptchaUsed
+
+    try:
+        # 先按字符串切出 payload 与签名再分别 b64 解码——整票先解码会把 "." 当
+        # 非 base64 字符丢弃，rsplit 永远切不开，真票据也必然校验失败
+        payload_b64, _, sig = captcha_id.rpartition(".")
+        if not payload_b64 or not sig:
+            raise ValueError("malformed ticket")
+        if not _hmac.compare_digest(_captcha_sign(payload_b64), sig):
+            raise ValueError("bad signature")
+        payload = _json.loads(base64.urlsafe_b64decode(payload_b64.encode()))
+        if float(payload["exp"]) < datetime.now(timezone.utc).timestamp():
+            raise ValueError("expired")
+        if not _hmac.compare_digest(payload["hash"], hashlib.sha256(captcha_code.upper().encode()).hexdigest()):
+            raise ValueError("wrong code")
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="验证码错误或已过期")
+
+    db.add(CaptchaUsed(captcha_id=captcha_id))
+    try:
+        await db.flush()
+    except Exception:
+        await db.rollback()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="验证码已被使用，请刷新后重试")
+
+
+def _captcha_answer_hash(code: str) -> str:
+    """答案哈希（sha256 即可：答案空间小，但票据 5 分钟过期 + 一次性语义足够）。"""
+    import hashlib
+
+    return hashlib.sha256(code.upper().encode()).hexdigest()
+
+
+@router.get("/captcha")
+async def get_captcha():
+    """生成图形验证码（体验模式注册/登录用）：返回图片 base64 与一次性票据。"""
+    import base64
+    import io
+    import random
+
+    from PIL import Image, ImageDraw, ImageFont
+
+    code = "".join(random.SystemRandom().choice(_CAPTCHA_CHARS) for _ in range(4))
+    exp = datetime.now(timezone.utc).timestamp() + _CAPTCHA_TTL_SECONDS
+    payload = base64.urlsafe_b64encode(
+        json.dumps({"hash": _captcha_answer_hash(code), "exp": exp}).encode()
+    ).decode()
+    captcha_id = f"{payload}.{_captcha_sign(payload)}"
+
+    img = Image.new("RGB", (132, 44), (245, 247, 250))
+    draw = ImageDraw.Draw(img)
+    for _ in range(4):
+        x1, y1 = random.randint(0, 40), random.randint(0, 44)
+        x2, y2 = random.randint(80, 132), random.randint(0, 44)
+        draw.line((x1, y1, x2, y2), fill=(190, 200, 214), width=1)
+    for _ in range(60):
+        x, y = random.randint(0, 131), random.randint(0, 43)
+        draw.point((x, y), fill=(150, 160, 175))
+    try:
+        font = ImageFont.load_default(28)
+    except TypeError:
+        font = ImageFont.load_default()
+    for i, ch in enumerate(code):
+        draw.text((16 + i * 26, 8), ch, fill=(30, 64, 120), font=font)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return {
+        "captcha_id": captcha_id,
+        "image_base64": "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode(),
+        "ttl_seconds": _CAPTCHA_TTL_SECONDS,
+    }
+
+
+async def _require_captcha(db: AsyncSession, captcha_id: str | None, captcha_code: str | None) -> None:
+    """TRIAL_MODE 下的验证码强制校验入口；非体验部署零影响。
+
+    除字段非空外必须走 _verify_captcha 完整校验（签名/时效/答案/一次性消费）——
+    曾漏接该校验导致验证码形同虚设（任意非空值即可过），登录爆破与批量注册失去人机门槛。
+    """
+    if not settings.TRIAL_MODE:
+        return
+    if not captcha_id or not captcha_code:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="请输入图形验证码")
+    await _verify_captcha(db, captcha_id, captcha_code)
+
+
+@router.get("/trial/stats")
+async def trial_stats(
+    _admin: User = Depends(require_permission(USER_MANAGE)),
+    db: AsyncSession = Depends(get_db),
+):
+    """体验版运营统计（管理员）：注册量/新增/AI 与建稿用量/触顶数/最近注册流水。
+
+    全部由既有表聚合（users / trial_usage / trial_registration_log），无新增存储。
+    """
+    from app.core.permissions import TRIAL_ROLE_CODE
+    from app.models.trial_usage import RegistrationLog, TrialUsage
+
+    today = datetime.now(timezone.utc).date()
+    total_users = (await db.execute(
+        select(func.count()).select_from(User).where(User.role == TRIAL_ROLE_CODE)
+    )).scalar_one()
+    new_today = (await db.execute(
+        select(func.count()).select_from(User).where(
+            User.role == TRIAL_ROLE_CODE,
+            func.date(User.created_at) == today,
+        )
+    )).scalar_one()
+    usage = (await db.execute(
+        select(
+            func.coalesce(func.sum(TrialUsage.ai_used), 0),
+            func.coalesce(func.sum(TrialUsage.doc_used), 0),
+            func.coalesce(func.sum(TrialUsage.sheet_used), 0),
+            func.count().filter(TrialUsage.ai_used >= settings.TRIAL_QUOTA_AI),
+        )
+    )).one()
+    recent = (await db.execute(
+        select(RegistrationLog.ip, RegistrationLog.username, RegistrationLog.created_at)
+        .order_by(RegistrationLog.created_at.desc())
+        .limit(10)
+    )).all()
+    return {
+        "total_users": total_users,
+        "new_today": new_today,
+        "ai_calls_total": int(usage[0]),
+        "doc_created_total": int(usage[1]),
+        "sheet_created_total": int(usage[2]),
+        "ai_quota_exhausted_users": int(usage[3]),
+        "recent_registrations": [
+            {"ip": r[0], "username": r[1], "created_at": r[2].isoformat() if r[2] else None}
+            for r in recent
+        ],
+    }
+
+
+@router.get("/register/status")
+async def register_status():
+    """体验版注册开放状态（登录页据此显隐注册入口；未开体验模式的部署恒 false）。"""
+    return {"enabled": bool(settings.TRIAL_MODE)}
+
+
+@router.get("/check-username")
+async def check_username(username: str, db: AsyncSession = Depends(get_db)):
+    """注册页用户名占用即时检测（公开接口，规则与注册一致；注册时服务端仍会最终校验）。"""
+    name = username.strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.@-]{3,30}", name):
+        return {"available": False, "reason": "3-30 位字母、数字或 _ . @ -"}
+    exists = await db.execute(select(User.id).where(User.username == name))
+    taken = exists.scalar_one_or_none() is not None
+    return {"available": not taken, "reason": "该用户名已被占用" if taken else None}
+
+
+@router.post("/trial-register", response_model=LoginResponse)
+async def trial_register(body: TrialRegisterRequest, request: Request, db: AsyncSession = Depends(get_db)):
+    """体验版账号自助注册（仅 TRIAL_MODE 演示部署开放）。
+
+    注册即归默认租户 + 体验角色（仅使用类权限），并受配额限制（见 deps.enforce_trial_quota）；
+    不涉及任何管理权限。总量受 TRIAL_MAX_USERS 兜底。
+    """
+    from app.core.permissions import TRIAL_ROLE_CODE
+    from app.models.role import Role
+
+    if not settings.TRIAL_MODE:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="未开放注册")
+    if len(body.password) < 8:
+        raise HTTPException(status_code=status.HTTP_422_UNAUTHORIZED, detail="密码长度至少 8 位")
+
+    await _require_captcha(db, body.captcha_id, body.captcha_code)
+
+    exists = await db.execute(select(User.id).where(User.username == body.username))
+    if exists.scalar_one_or_none() is not None:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="用户名已被占用，换一个试试")
+
+    # 同 IP 每日注册限次（反爬/防批量注册；nginx 后取 X-Real-IP）。
+    # 截断到 64：XFF 可被伪造塞超长串，插入日志表（String(64)）会炸
+    client_ip = (
+        request.headers.get("X-Real-IP")
+        or (request.headers.get("X-Forwarded-For", "").split(",")[0].strip())
+        or (request.client.host if request.client else "unknown")
+    ).strip()[:64]
+    from app.models.trial_usage import RegistrationLog
+
+    # 同 IP 注册事务串行化：count 检查与日志落库之间有窗口，并行请求可集体通过
+    # 限次检查（实测 6 并发过 5）。事务级 advisory lock 按锁住同 IP 的注册事务，
+    # 后到者等前一个提交后计数即含新行；hashtext 碰撞只是无谓串行，无正确性影响。
+    from sqlalchemy import text
+
+    await db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:ip))"), {"ip": client_ip})
+
+    ip_count = await db.execute(
+        select(func.count()).select_from(RegistrationLog).where(
+            RegistrationLog.ip == client_ip,
+            RegistrationLog.created_at >= datetime.now(timezone.utc) - timedelta(hours=24),
+        )
+    )
+    if (ip_count.scalar_one() or 0) >= settings.TRIAL_REGISTER_PER_IP_DAILY:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="该网络今日注册次数已达上限，请明日再试或联系我们",
+        )
+
+    used = await db.execute(
+        select(func.count()).select_from(User).where(User.role == TRIAL_ROLE_CODE)
+    )
+    if (used.scalar_one() or 0) >= settings.TRIAL_MAX_USERS:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="体验名额已满，欢迎联系我们了解企业版")
+
+    role = (await db.execute(select(Role).where(Role.code == TRIAL_ROLE_CODE))).scalar_one_or_none()
+    if role is None:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail="体验环境初始化中，请稍后再试")
+
+    tenant_id = await get_default_tenant_id(db)
+    user = User(
+        username=body.username,
+        password_hash=hash_password(body.password),
+        display_name=body.display_name or body.username,
+        role=TRIAL_ROLE_CODE,  # 旧角色列：迁移期与 roles.code 双写
+        role_id=role.id,
+        tenant_id=tenant_id,
+        is_active=True,
+        discoverable=False,  # 体验账号默认不可被陌生人搜到（自服务开关可开）
+    )
+    db.add(user)
+    # 用户与注册日志同一事务：flush 只为取 id，任一插入失败整体回滚，
+    # 不留「账号已建却报失败」的僵尸号（曾因日志插入失败触发过）。
+    # 并发同名注册由 users.username 唯一约束兜底，冲突转 409 而非 500。
+    await db.flush()
+    db.add(RegistrationLog(ip=client_ip, username=user.username))
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="用户名已被占用，换一个试试")
+    # 重建后的实例不带任何已加载关系：rbac_role 等在 UserOut 序列化时首次访问
+    # 会触发 commit 后懒加载，async 会话直接 MissingGreenlet 500（曾致「注册
+    # 成功却报失败」的僵尸号）——与 login 同口径显式 eager-load。
+    user = (
+        await db.execute(
+            select(User)
+            .options(joinedload(User.rbac_role), joinedload(User.tenant), selectinload(User.user_departments))
+            .where(User.id == user.id)
+        )
+    ).scalar_one()
+
+    token = create_access_token(str(user.id))
+    return LoginResponse(access_token=token, user=UserOut.model_validate(user))
 
 
 class EmbedExchangeRequest(BaseModel):
@@ -297,6 +587,22 @@ async def register(
     await db.commit()
     await db.refresh(user, ["rbac_role", "tenant", "user_departments"])
     return user
+
+
+class DiscoverabilityRequest(BaseModel):
+    enabled: bool
+
+
+@router.patch("/me/discoverability")
+async def set_my_discoverability(
+    body: DiscoverabilityRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """自服务协作可发现性开关：关=不出现在协作者选人搜索（默认开，体验账号默认关）。"""
+    current_user.discoverable = body.enabled
+    await db.commit()
+    return {"ok": True, "discoverable": body.enabled}
 
 
 @router.get("/me", response_model=UserOut)
@@ -480,6 +786,8 @@ async def update_user(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="不可修改自己的启用状态")
     if body.display_name is not None:
         user.display_name = body.display_name
+    if body.discoverable is not None:
+        user.discoverable = body.discoverable
     # 角色授予范围：超管可授予任何角色；非超管（租户管理员）仅可授予普通用户，防提权
     if body.role_id is not None:
         role_obj = await db.get(Role, body.role_id)

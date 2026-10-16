@@ -45,6 +45,7 @@ const DEFAULT_BRAND: BrandDefinition = {
   id: 'default',
   productName: '文枢',
   shortName: '文枢',
+  logo: 'logo-mark.svg',
   palette: {
     primary: '#2c73c3',
     primaryHover: '#1e5a9e',
@@ -178,4 +179,12 @@ export function useBranding() {
     brand: readonly(activeBrand),
     setActiveBrand,
   }
+}
+
+/** 品牌图标可达地址：相对值按部署前缀（BASE_URL）展开，绝对/根地址原样返回 */
+export function brandLogoSrc(brand?: BrandDefinition | null): string {
+  const logo = (brand?.logo || 'logo-mark.svg').trim()
+  if (/^(https?:)?\/\//.test(logo) || logo.startsWith('/')) return logo
+  const base = import.meta.env.BASE_URL || '/'
+  return `${base.replace(/\/$/, '')}/${logo}`
 }

@@ -6,6 +6,7 @@ from app.core.config import module_enabled, settings
 SUPER_ADMIN_CODE = "super_admin"
 USER_ROLE_CODE = "user"
 TENANT_ADMIN_CODE = "tenant_admin"  # 租户管理员：固定系统角色，仅可管理本租户普通用户
+TRIAL_ROLE_CODE = "trial"  # 体验版在线演示账号（TRIAL_MODE 下 seed，仅使用类权限 + 配额限制）
 
 # 认证中心 IAM 角色定义见文件末尾 IAM_ROLES（依赖下方权限点常量）
 

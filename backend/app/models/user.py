@@ -24,6 +24,8 @@ class User(UUIDMixin, TimestampMixin, Base):
     # 旧角色列：迁移期与 roles.code 同步双写，长度对齐 String(50)（自定义角色 code 可超 20）
     role: Mapped[str] = mapped_column(String(50), default="user")
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    # 协作可发现性：关=不出现在协作者选人搜索结果（体验版默认关，防陌生人枚举/定向添加）
+    discoverable: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     # 本地账号首登/重置后强制改密标记；SSO/COS 恒 False（无本地密码）
     must_change_password: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     # SSO 平台稳定用户标识（连接键）。本地账号为 NULL，故 SSO 登录永不命中本地账号，杜绝越权接管

@@ -158,9 +158,9 @@ def _normalize_api_base(url: str) -> str:
     invisible = "\u200b\u200c\u200d\u2060\ufeff\u00a0"
     url = url.strip().strip(invisible).strip()
     url = url.rstrip("/")
-    # 用户常误填完整接口端点（如智谱 .../v4/embeddings），剥离后再补版本号，
-    # 避免出现 /embeddings/v1 这类双重拼接
-    for suffix in ("/embeddings", "/models", "/chat/completions"):
+    # 用户常误填完整接口端点（如智谱 .../v4/embeddings、网关 .../v1/rerank），
+    # 剥离后再补版本号，避免出现 /embeddings/v1、/rerank/v1 这类双重拼接
+    for suffix in ("/embeddings", "/rerank", "/models", "/chat/completions"):
         if url.endswith(suffix):
             url = url[: -len(suffix)].rstrip("/")
             break
@@ -753,6 +753,27 @@ async def test_rerank_provider(
         return {"ok": True, "results_count": len(results)}
     except Exception as e:
         raise HTTPException(502, f"精排服务连接失败: {e}")
+
+
+@router.get("/ai/rerank-providers/{provider_id}/models")
+async def fetch_rerank_provider_models(
+    provider_id: uuid.UUID,
+    _admin: User = Depends(require_permission(AI_CONFIG)),
+):
+    async with async_session() as session:
+        provider = await session.get(RerankProvider, provider_id)
+        if not provider:
+            raise HTTPException(404, "精排服务商不存在")
+    try:
+        # OpenAI 兼容网关（含 Xinference）统一暴露 GET {base}/models，与向量/对话同构
+        svc = OllamaService(
+            api_base=provider.api_base,
+            api_key=provider.api_key,
+            default_model=provider.model,
+        )
+        return await svc.get_available_models()
+    except Exception as e:
+        raise HTTPException(502, f"获取精排模型列表失败: {e}")
 
 
 # ---- Correction Provider CRUD ----

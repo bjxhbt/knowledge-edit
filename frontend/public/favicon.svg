@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#2c73c3"/>
-  <path d="M8 9h16v2.5H8zm0 6h12v2.5H8zm0 6h14v2.5H8z" fill="#fff"/>
-  <circle cx="24" cy="21" r="3.5" fill="#fff" opacity="0.8"/>
+  <!-- 知枢/文枢 统一品牌标「枢星」：品牌蓝渐变底 + 白色四角枢星，中心镂空枢点 -->
+  <defs>
+    <linearGradient id="zs-mark-g" x1="0" y1="0" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3d87db"/>
+      <stop offset="1" stop-color="#2264ae"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="url(#zs-mark-g)"/>
+  <path d="M16 4 C17 11 21 15 28 16 C21 17 17 21 16 28 C15 21 11 17 4 16 C11 15 15 11 16 4 Z" fill="#fff"/>
+  <circle cx="16" cy="16" r="2.3" fill="url(#zs-mark-g)"/>
 </svg>

@@ -43,8 +43,8 @@ declare global {
 
 const DEFAULT_BRAND: BrandDefinition = {
   id: 'default',
-  productName: '文枢',
-  shortName: '文枢',
+  productName: '信恒知枢',
+  shortName: '知枢',
   logo: 'logo-mark.svg',
   palette: {
     primary: '#2c73c3',

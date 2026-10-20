@@ -39,7 +39,9 @@ OFD（GB/T 33190 政务版式）导出。
 git clone https://github.com/bjxhbt/xh-knowledge-hub.git
 cd xh-knowledge-hub
 cp backend/.env.example backend/.env
-#   编辑 backend/.env：修改数据库密码与 JWT_SECRET（必须改，占位值会被启动预检拦截）
+#   编辑 backend/.env：把 JWT_SECRET 换成强随机串（必须，占位值会被启动预检拦截）
+#   数据库口令不在此文件改：compose 会覆盖 .env 同名项，请到 docker/docker-compose.community.yml
+#   同步修改 POSTGRES_PASSWORD 与 backend 的 DATABASE_URL 两处
 #   生成强随机密钥：python -c "import secrets;print(secrets.token_hex(32))"
 
 # 2. 构建并启动（PostgreSQL + 后端 + 前端站点）

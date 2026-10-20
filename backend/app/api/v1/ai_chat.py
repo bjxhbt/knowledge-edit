@@ -11,7 +11,7 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_db, require_permission, tenant_scope, is_super_admin
+from app.core.deps import enforce_trial_quota, get_db, require_permission, tenant_scope, is_super_admin
 from app.core.permissions import KNOWLEDGE_USE
 from app.core.config import KB_COLLECTION, GOV_DOCUMENTS_COLLECTION
 from app.models.chat import ChatMessage, ChatSession
@@ -626,6 +626,9 @@ async def chat_stream(
     body: ChatRequest,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_permission(KNOWLEDGE_USE)),
+    # 体验版 AI 配额挂点：问答是真实的 LLM 调用，每次计入「ai」额度。
+    # 会话 CRUD 不在此列（chat 路由已无 router 级配额），浏览/改名/删除永不计数。
+    _quota: None = Depends(enforce_trial_quota("ai")),
 ):
     cfg = await get_ai_config(current_user.tenant_id)
     service = OllamaService(
@@ -782,13 +785,25 @@ async def chat_stream(
     _op_record_id = op_record.id
 
     async def _sse_generator(stream: AsyncIterator[str]) -> AsyncIterator[str]:
-        async for chunk in stream:
-            collected_content.append(chunk)
-            data = json.dumps(
-                {"choices": [{"delta": {"content": chunk}}], "session_id": final_session_id},
+        try:
+            async for chunk in stream:
+                collected_content.append(chunk)
+                data = json.dumps(
+                    {"choices": [{"delta": {"content": chunk}}], "session_id": final_session_id},
+                    ensure_ascii=False,
+                )
+                yield f"data: {data}\n\n"
+        except Exception as e:
+            # 上游网关连接失败发生在 200 流内部：以 SSE 错误事件透出真实原因。
+            # 不捕的话前端只能看到连接被掐断，无从分辨配额、配置还是网络问题。
+            logger.warning("chat stream upstream failed: %s", e)
+            err = json.dumps(
+                {"type": "error", "detail": f"AI 服务连接失败：{e}"},
                 ensure_ascii=False,
             )
-            yield f"data: {data}\n\n"
+            yield f"data: {err}\n\n"
+            yield "data: [DONE]\n\n"
+            return
 
         # 推送参考文档列表（在 [DONE] 之前）
         ref_data = json.dumps(

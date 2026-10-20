@@ -36,6 +36,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://zhishu:zhishu_password@postgres:5432/zhishu
       PORT: 8000
+      APP_NAME: 信恒知枢
     depends_on:
       postgres:
         condition: service_healthy

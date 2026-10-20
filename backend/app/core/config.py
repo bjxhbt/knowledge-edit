@@ -13,7 +13,7 @@ MODULE_IDS = {"editor", "ai", "collab", "knowledge"}
 
 
 class Settings(BaseSettings):
-    APP_NAME: str = "文枢"
+    APP_NAME: str = "信恒知枢"
     DEBUG: bool = False
 
     # 启用的业务模块，逗号分隔，默认全量。
@@ -28,7 +28,10 @@ class Settings(BaseSettings):
     TRIAL_QUOTA_DOC: int = 5        # 文档创建每账号
     TRIAL_QUOTA_SHEET: int = 5      # 表格创建每账号
     TRIAL_MAX_USERS: int = 500      # 体验账号总量上限（防滥用兜底）
-    TRIAL_REGISTER_PER_IP_DAILY: int = 3  # 同一 IP 每日注册次数上限
+    # 同一 IP（公网出口）每日注册**成功**次数上限——失败不落注册日志不占额度。
+    # 默认取 10：办公/家庭 NAT 下多人共享一个出口 IP，3 次不够正常多人注册；
+    # 防批量注册的主闸是图形验证码，此处只兜底单机脚本化薅号，可按部署调紧。
+    TRIAL_REGISTER_PER_IP_DAILY: int = 10
 
     DATABASE_URL: str = "postgresql+asyncpg://aiga:aiga_dev@localhost:5432/ai_gov_assistant"
 

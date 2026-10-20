@@ -116,4 +116,7 @@ if module_enabled("knowledge"):
     api_router.include_router(plagiarism_router, prefix="/plagiarism", tags=["plagiarism"])
     api_router.include_router(read_history_router, prefix="/read-history", tags=["read-history"])
     api_router.include_router(classifications_router, prefix="/classifications", tags=["classifications"])
-    api_router.include_router(chat_router, prefix="/chat", tags=["chat"], dependencies=[Depends(enforce_trial_quota("ai"))])
+    # chat 路由是会话/消息 CRUD（浏览、改名、删改、持久化），不消耗 AI——
+    # 曾在此挂 router 级 ai 配额，翻页/发消息持久化都偷偷计数，正常试用几下即「额度用完」。
+    # 真正的 AI 调用配额挂在各自端点：/ai/chat/stream 与 /chat/sessions/{id}/generate-title。
+    api_router.include_router(chat_router, prefix="/chat", tags=["chat"])

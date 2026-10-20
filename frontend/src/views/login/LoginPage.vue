@@ -155,7 +155,8 @@ const loading = ref(false)
 const rememberMe = ref(localStorage.getItem(STORAGE_KEYS.rememberUsername) === 'true')
 // 竖排大字取品牌名前两字，保持版式
 // （brand 是 ref：模板自动解包，脚本里要 .value）
-const heroText = computed(() => (brand.value.productName || APP_NAME).slice(0, 2))
+// 登录页大字取简称（知枢）：productName 为全称「信恒知枢」，取前两字会显示公司前缀
+const heroText = computed(() => (brand.value.shortName || brand.value.productName || APP_NAME).slice(0, 2))
 // ssoEntryEnabled（登录页 SSO 按钮）= production + 本地 development；与 ssoEnabled（自动跳 SSO）区分
 
 const form = reactive({

@@ -87,7 +87,13 @@ def enforce_trial_quota(kind: str):
 
     col = {"ai": "ai_used", "doc": "doc_used", "sheet": "sheet_used"}[kind]
     limit = {"ai": settings.TRIAL_QUOTA_AI, "doc": settings.TRIAL_QUOTA_DOC, "sheet": settings.TRIAL_QUOTA_SHEET}[kind]
-    quota_exceeded = "体验额度已用完（每账号 AI 调用 10 次、文档/表格各 5 份）。欢迎联系我们了解企业版"
+    # 按类别各自文案：AI/文档/表格独立计数，AI 用完时不该提文档表格（避免误导正常试用人）
+    quota_messages = {
+        "ai": "AI 问答/写作的体验额度已用完（每账号 10 次）。你仍可继续浏览会话记录、编辑文档与表格；额度明日不变，如需更多可联系我们了解企业版",
+        "doc": "文档创建数已达体验上限（每账号 5 份）。你仍可继续使用 AI 问答与已有文档；如需更多可联系我们了解企业版",
+        "sheet": "表格创建数已达体验上限（每账号 5 份）。你仍可继续使用 AI 问答与已有表格；如需更多可联系我们了解企业版",
+    }
+    quota_exceeded = quota_messages[kind]
 
     async def _dep(current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)) -> User:
         if current_user.role != TRIAL_ROLE_CODE:

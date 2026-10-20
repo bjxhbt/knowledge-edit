@@ -23,7 +23,7 @@
               <span class="wf-subtitle">建立知识储备，为文档起草提供素材基础</span>
             </div>
             <div class="wf-cards">
-              <div class="wf-card" role="button" tabindex="0" aria-label="文件库检索：对文件库进行全文搜索，定位目标文档和素材" @click="goToFeature('/search')" @keydown.enter.prevent="goToFeature('/search')" @keydown.space.prevent="goToFeature('/search')">
+              <div v-if="isModuleEnabled('knowledge')" class="wf-card" role="button" tabindex="0" aria-label="文件库检索：对文件库进行全文搜索，定位目标文档和素材" @click="goToFeature('/search')" @keydown.enter.prevent="goToFeature('/search')" @keydown.space.prevent="goToFeature('/search')">
                 <div class="wf-card-icon is-warning">
                   <el-icon :size="18"><Search /></el-icon>
                 </div>
@@ -32,7 +32,7 @@
                   <span class="wf-card-desc">对文件库（知识库）进行全文搜索，快速定位目标文档和素材</span>
                 </div>
               </div>
-              <div class="wf-card" role="button" tabindex="0" aria-label="问答助手：基于知识库回答问题，辅助决策与写作" @click="goToFeature('/knowledge')" @keydown.enter.prevent="goToFeature('/knowledge')" @keydown.space.prevent="goToFeature('/knowledge')">
+              <div v-if="isModuleEnabled('knowledge')" class="wf-card" role="button" tabindex="0" aria-label="问答助手：基于知识库回答问题，辅助决策与写作" @click="goToFeature('/knowledge')" @keydown.enter.prevent="goToFeature('/knowledge')" @keydown.space.prevent="goToFeature('/knowledge')">
                 <div class="wf-card-icon is-success">
                   <el-icon :size="18"><ChatDotRound /></el-icon>
                 </div>
@@ -107,7 +107,7 @@
                   <span class="wf-card-desc">两版文档逐字对比，清晰标注增删差异</span>
                 </div>
               </div>
-              <div class="wf-card" role="button" tabindex="0" aria-label="查重检测：与知识库已有文档比对，发现重复或雷同内容" @click="goToFeature('/plagiarism')" @keydown.enter.prevent="goToFeature('/plagiarism')" @keydown.space.prevent="goToFeature('/plagiarism')">
+              <div v-if="isModuleEnabled('knowledge')" class="wf-card" role="button" tabindex="0" aria-label="查重检测：与知识库已有文档比对，发现重复或雷同内容" @click="goToFeature('/plagiarism')" @keydown.enter.prevent="goToFeature('/plagiarism')" @keydown.space.prevent="goToFeature('/plagiarism')">
                 <div class="wf-card-icon is-danger">
                   <el-icon :size="18"><Warning /></el-icon>
                 </div>
@@ -130,7 +130,7 @@
               <span class="wf-subtitle">团队协作打磨，产出高质量文档终稿</span>
             </div>
             <div class="wf-cards">
-              <div class="wf-card" role="button" tabindex="0" aria-label="协同编辑：多人实时在线协作编辑，光标同步" @click="goToFeature('/collab')" @keydown.enter.prevent="goToFeature('/collab')" @keydown.space.prevent="goToFeature('/collab')">
+              <div v-if="isModuleEnabled('collab')" class="wf-card" role="button" tabindex="0" aria-label="协同编辑：多人实时在线协作编辑，光标同步" @click="goToFeature('/collab')" @keydown.enter.prevent="goToFeature('/collab')" @keydown.space.prevent="goToFeature('/collab')">
                 <div class="wf-card-icon is-success">
                   <el-icon :size="18"><Connection /></el-icon>
                 </div>
@@ -151,7 +151,7 @@
             <span class="glossary-term">Token</span>
             <span class="glossary-def">中文名：词元。AI 模型处理文本的基本单位，约 1 个汉字 ≈ 1-2 个 Token。每次使用 AI 功能（生成、校对、问答等）都会消耗 Token。</span>
           </div>
-          <div class="glossary-item">
+          <div v-if="isModuleEnabled('knowledge')" class="glossary-item">
             <span class="glossary-term">知识库</span>
             <span class="glossary-def">存储写作素材、范文、政策文件的集中管理空间，即「文件库检索」所检索的文件库。知识库内容越丰富，AI 生成、校对、问答等功能提供的结果越精准。</span>
           </div>
@@ -165,6 +165,7 @@
 import { useRouter } from 'vue-router'
 import { EditPen, MagicStick, Finished, CopyDocument, Warning, Connection, Search, ChatDotRound } from '@element-plus/icons-vue'
 import { APP_NAME } from '../../config/app'
+import { isModuleEnabled } from '../../config/modules'
 import { useBranding } from '../../config/branding'
 import BaseSection from '../../components/base/BaseSection.vue'
 

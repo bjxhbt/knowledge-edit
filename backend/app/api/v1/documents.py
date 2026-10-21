@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, UploadFile
 from pydantic import BaseModel, Field
-from sqlalchemy import exists, or_, select, delete as sa_delete
+from sqlalchemy import exists, func, select, delete as sa_delete
 from sqlalchemy.orm import aliased
 from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -185,15 +185,16 @@ async def list_documents(
 ):
     """列出当前用户的所有文档（自己创建的 + 被共享的）"""
 
-    # 自己的文档（排除协同副本；排除 excel 直建协同文档——个人列表用 word 编辑器
-    # 打开 excel 文档会以 word 格式双写污染内容。doc_type 可能为 NULL，
-    # 裸 != 会把 NULL 行过滤掉，必须用 or_(is_(None), != "excel") 保留无类型旧文档）
+    # 自己的文档（排除协同副本）。excel 表格文档保留在列表内：前端按 doc_type
+    # 路由到单人表格页（/sheet/:id），不再有「word 编辑器打开 excel 污染内容」问题。
+    # doc_type 可能为 NULL，裸 != 会把 NULL 行过滤掉，保留无类型旧文档
     own_stmt = (
         select(Document)
         .where(
             Document.user_id == current_user.id,
             Document.source_document_id.is_(None),
-            or_(Document.doc_type.is_(None), Document.doc_type != "excel"),
+            # 协同域直建文档归协同列表（metadata.collab_native=true）
+            func.coalesce(Document.metadata_["collab_native"].astext, "false") != "true",
         )
         .order_by(Document.updated_at.desc())
     )
@@ -203,14 +204,14 @@ async def list_documents(
     own_result = await db.execute(own_stmt)
     own_docs = own_result.scalars().all()
 
-    # 被共享的文档（排除协同副本；排除 excel 直建协同文档，同 own 查询）
+    # 被共享的文档（排除协同副本，同 own 查询）
     shared_stmt = (
         select(Document)
         .join(DocumentCollaborator, DocumentCollaborator.document_id == Document.id)
         .where(
             DocumentCollaborator.user_id == current_user.id,
             Document.source_document_id.is_(None),
-            or_(Document.doc_type.is_(None), Document.doc_type != "excel"),
+            func.coalesce(Document.metadata_["collab_native"].astext, "false") != "true",
         )
         .order_by(Document.updated_at.desc())
     )

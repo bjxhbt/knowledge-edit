@@ -25,7 +25,7 @@
         </el-menu-item>
         <el-menu-item v-if="isModuleEnabled('collab') && userStore.hasPermission('collab:use')" index="/collab" data-route="/collab">
           <el-icon><Users /></el-icon>
-          <template #title>协同编辑</template>
+          <template #title>协同编辑<span v-if="showEnterpriseBeta" class="menu-beta-badge">企业版 Beta</span></template>
         </el-menu-item>
         <el-menu-item v-if="isModuleEnabled('ai') && userStore.hasPermission('generation:use')" index="/generation" data-route="/generation">
           <el-icon><Sparkles /></el-icon>
@@ -33,11 +33,11 @@
         </el-menu-item>
         <el-menu-item v-if="isModuleEnabled('knowledge') && userStore.hasPermission('knowledge:use')" index="/knowledge" data-route="/knowledge">
           <el-icon><MessageCircle /></el-icon>
-          <template #title>问答助手</template>
+          <template #title>问答助手<span v-if="showEnterpriseBeta" class="menu-beta-badge">企业版 Beta</span></template>
         </el-menu-item>
         <el-menu-item v-if="canShowSearch" index="/search" data-route="/search">
           <el-icon><Search /></el-icon>
-          <template #title>文件库检索</template>
+          <template #title>文件库检索<span v-if="showEnterpriseBeta" class="menu-beta-badge">企业版 Beta</span></template>
         </el-menu-item>
 
         <template v-if="showReviewGroup">
@@ -55,7 +55,7 @@
         </el-menu-item>
         <el-menu-item v-if="isModuleEnabled('knowledge') && userStore.hasPermission('plagiarism:use')" index="/plagiarism" data-route="/plagiarism">
           <el-icon><FileSearch /></el-icon>
-          <template #title>查重检测</template>
+          <template #title>查重检测<span v-if="showEnterpriseBeta" class="menu-beta-badge">企业版 Beta</span></template>
         </el-menu-item>
 
         <template v-if="showAdminGroup">
@@ -240,9 +240,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { House, PenLine, Users, Sparkles, MessageCircle, Search, SpellCheck, FileDiff, FileSearch, Settings, ScrollText, Cpu, Webhook, Terminal, TextSearch, FlaskConical, FolderOpen, BookA, LayoutTemplate, ChevronsLeft, ChevronsRight, RefreshCw, Paintbrush, Check, CircleUserRound, ChevronDown, Lock, LogOut, Eye } from 'lucide-vue-next'
 import { APP_NAME, FOOTER_KJB, FOOTER_XTJS } from '../config/app'
+import { getInitialBrand } from '../config/branding'
 
 // 侧边栏统一品牌标（与 favicon/登录/注册页同源），按部署前缀取 public 产物
 const brandMarkSrc = `${import.meta.env.BASE_URL}logo-mark.svg`
+
+// 企业能力菜单（协同/知识库组）的「企业版 Beta」标：仅默认品牌（体验版/社区版）显示，
+// kjb/xtjs 生产租户不挂营销标
+const showEnterpriseBeta = getInitialBrand().id === 'default'
 import { getExitTarget } from '../config/exit'
 import { isModuleEnabled } from '../config/modules'
 import { useUserStore } from '../stores/user'
@@ -540,6 +545,21 @@ async function handleChangePassword() {
 .sidebar-menu :deep(.el-menu-item.menu-locked .el-icon) {
   opacity: 0.45;
 }
+.menu-beta-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f6ecd4, #ecdba8);
+  border: 1px solid #e0cb90;
+  color: #8a6d1f;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
 .menu-lock-badge {
   float: right;
   font-size: 10px;

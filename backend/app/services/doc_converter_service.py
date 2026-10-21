@@ -34,6 +34,10 @@ class DocConvertError(Exception):
 
 
 async def convert_file_to_markdown(filename: str, content: bytes) -> str:
+    # 未配置转换服务的部署（如体验版/社区版）快速失败并给出准确原因，
+    # 避免拿空/内网默认地址空耗超时
+    if not settings.CONVERTER_BASE_URL.strip():
+        raise DocConvertError("该部署未配置文档转换服务，请手动录入正文或联系管理员配置")
     """调用公共服务转 MD 接口，把文件内容转换为 Markdown 文本。
 
     文档/视频/图片等所有白名单类型均调用该接口，由公共服务决定如何解析

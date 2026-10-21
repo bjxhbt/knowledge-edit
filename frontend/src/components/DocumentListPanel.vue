@@ -39,6 +39,10 @@
         <el-select v-model="filterType" placeholder="类型" clearable size="default">
           <el-option v-for="t in DOC_TYPE_OPTIONS" :key="t.code" :label="t.name" :value="t.code" />
         </el-select>
+        <el-select v-model="filterFormat" placeholder="格式" clearable size="default">
+          <el-option label="文档" value="doc" />
+          <el-option label="表格" value="excel" />
+        </el-select>
         <el-select v-model="sortBy" size="default">
           <el-option label="最近修改" value="updated" />
           <el-option label="最近创建" value="created" />
@@ -156,6 +160,7 @@ const documents = ref<DocumentItem[]>([])
 const searchKeyword = ref('')
 const filterStatus = ref('')
 const filterType = ref('')
+const filterFormat = ref('')
 const sortBy = ref('updated')
 const deleteConfirmId = ref('')
 const templateDialogVisible = ref(false)
@@ -204,6 +209,11 @@ const filteredDocuments = computed(() => {
   }
   if (filterType.value) {
     list = list.filter(d => d.doc_type === filterType.value)
+  }
+  if (filterFormat.value === 'excel') {
+    list = list.filter(d => d.doc_type === 'excel')
+  } else if (filterFormat.value === 'doc') {
+    list = list.filter(d => d.doc_type !== 'excel')
   }
 
   if (sortBy.value === 'updated') {

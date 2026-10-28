@@ -12,7 +12,7 @@
 同样受益于"写出来就能直接打印归档"的排版确定性。
 
 - 官网：<https://www.bjxhbt.com/zhishu/word> ｜ 在线体验：<https://www.bjxhbt.com/zhishu/word-demo/>
-- 许可证：[MIT](LICENSE) ｜ 商业支持：信恒博通（XinHengBoTong）
+- 许可证：[MIT](LICENSE) ｜ 商业支持：北京信恒博通科技有限公司
 
 ---
 
@@ -128,7 +128,7 @@ npm run dev                               # Vite 开发服务器，/api 已代�
 
 ## 商业版
 
-信恒博通提供企业版与配套服务：多人协同、知识库与全文检索、API 嵌入对接、外部认证集成、
+北京信恒博通科技有限公司提供企业版与配套服务：多人协同、知识库与全文检索、API 嵌入对接、外部认证集成、
 OFD 版式文件导出、内网部署实施、数据迁移、年度维护与定制开发。
 企业版不改动社区代码的 MIT 许可，未采购服务亦可自行部署与二次开发社区版。
 
@@ -139,4 +139,4 @@ OFD 版式文件导出、内网部署实施、数据迁移、年度维护与定�
 
 ## License
 
-[MIT](LICENSE) © 2026 信恒博通（XinHengBoTong）。第三方组件许可见 [backend/THIRD_PARTY/ATTRIBUTIONS.md](backend/THIRD_PARTY/ATTRIBUTIONS.md)。
+[MIT](LICENSE) © 2026 北京信恒博通科技有限公司。第三方组件许可见 [backend/THIRD_PARTY/ATTRIBUTIONS.md](backend/THIRD_PARTY/ATTRIBUTIONS.md)。

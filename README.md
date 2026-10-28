@@ -2,11 +2,16 @@
 
 开源文档工作台：**文档编辑、表格编辑、AI 辅助写作**，本地部署、数据完全自持。
 
+[![官网](https://img.shields.io/badge/官网-www.bjxhbt.com%2Fzhishu%2Fword-be3a26?style=flat-square)](https://www.bjxhbt.com/zhishu/word)
+[![在线体验](https://img.shields.io/badge/在线体验-注册即用-17150f?style=flat-square)](https://www.bjxhbt.com/zhishu/word-demo/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-17150f?style=flat-square)](LICENSE)
+
 核心是一支自研的分页排版引擎，排版精度达到**公文级**——页眉页脚、页码方案、
 多级编号、版记落款这类严苛版式都能精确落纸，这是它与一般"富文本框"编辑器的
 本质区别。公文只是这套能力的试金石：企业报告、合同协议、技术方案、正式函件，
 同样受益于"写出来就能直接打印归档"的排版确定性。
 
+- 官网：<https://www.bjxhbt.com/zhishu/word> ｜ 在线体验：<https://www.bjxhbt.com/zhishu/word-demo/>
 - 许可证：[MIT](LICENSE) ｜ 商业支持：信恒博通（XinHengBoTong）
 
 ---

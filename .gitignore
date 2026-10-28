@@ -238,3 +238,4 @@ frontend/dist-xhbt2/
 docker/dockerMIT/.env
 docker/dockerMIT/.env.xhbt2
 docker/dockerMIT/images/
+deploy-package/

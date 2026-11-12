@@ -44,7 +44,7 @@
         </div>
       </div>
 
-      <div class="tb-ribbon__body-zone">
+      <div class="tb-ribbon__body-zone" :class="{ 'is-fade-l': ribbonCanScrollLeft, 'is-fade-r': ribbonCanScrollRight }">
         <div ref="ribbonBodyEl" class="tb-ribbon__body" role="tabpanel" @scroll="updateRibbonScrollState" @wheel="onRibbonWheel">
           <!-- ====== 开始 ====== -->
           <template v-if="activeTab === 'start'">
@@ -453,9 +453,10 @@ function updateRibbonScrollState() {
   const el = ribbonBodyEl.value
   if (!el) return
   const max = el.scrollWidth - el.clientWidth
-  // 到尽头（±1px 容差）即隐藏该侧箭头：极端按钮不被遮挡、可正常点击
-  ribbonCanScrollLeft.value = max > 1 && el.scrollLeft > 1
-  ribbonCanScrollRight.value = max > 1 && el.scrollLeft < max - 1
+  // 阈值取 >0（原 >1）：根 zoom 缩放下亚像素舍入可能只差 1px，视觉上末位按钮已被
+  // 裁掉半格而判定仍认为无溢出、箭头不出现（与文档编辑器 EditorRibbon 同步修）
+  ribbonCanScrollLeft.value = max > 0 && el.scrollLeft > 0
+  ribbonCanScrollRight.value = max > 0 && el.scrollLeft < max
 }
 
 function scrollRibbonToolbar(dir: 1 | -1) {

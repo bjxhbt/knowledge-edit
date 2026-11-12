@@ -285,7 +285,8 @@ function handleCos() {
    - ::after 光照层：斜向高光带周期性扫过 */
 .hero-char {
   --c-light: #ffffff;
-  --c-dark: #19406b;
+  /* 右半字色取品牌主色的深色调（暗部），随主题走，不再写死墨蓝 */
+  --c-dark: var(--brand-primary-active, #174673);
   --split: 50%;
   --offset: 0.11em;
   position: relative;
@@ -359,7 +360,7 @@ function handleCos() {
    字会被 color:transparent 藏成实心色块——简写后必须重新声明 clip: text */
 @media (max-width: 959px) {
   .hero-char {
-    background: linear-gradient(180deg, #1e5a9e 0%, #174673 45%, #10395c 100%);
+    background: linear-gradient(180deg, var(--brand-primary, #2c73c3) 0%, var(--brand-primary-hover, #1e5a9e) 45%, var(--brand-primary-active, #174673) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-mask-image: none;
@@ -387,7 +388,7 @@ function handleCos() {
   padding: 48px 56px;
   color: #fff;
   overflow: hidden;
-  background: radial-gradient(1200px 600px at -10% -20%, rgba(111, 161, 215, 0.35), transparent 55%), radial-gradient(900px 500px at 110% 115%, rgba(23, 70, 115, 0.55), transparent 60%), linear-gradient(135deg, #174673 0%, #2c73c3 58%, #3d84d4 100%);
+  background: radial-gradient(1200px 600px at -10% -20%, rgba(255, 255, 255, 0.22), transparent 55%), radial-gradient(900px 500px at 110% 115%, rgba(0, 0, 0, 0.3), transparent 60%), linear-gradient(135deg, var(--brand-primary-active, #174673) 0%, var(--brand-primary, #2c73c3) 58%, var(--brand-primary-light-3, #3d84d4) 100%);
 }
 
 @media (min-width: 960px) {

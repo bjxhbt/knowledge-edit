@@ -13,6 +13,13 @@
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   flex-shrink: 0;
+  /* 防溢出双保险（「工具栏伸出面板边缘」反复出现的根治，文档/表格两套工具栏同享）：
+     1) min-width:0 —— ribbon 常被放进各种 flex 宿主，宿主链任何一层漏设收缩约束时
+        内容会静默撑开面板；自身钉死后至少保证面板宽度永不超出宿主可视区；
+     2) overflow:hidden —— 即使未来某层再失效，内容最多裁在面板内（配合滚动箭头/渐隐
+        仍可及），形态是「面板内可滚」而非「伸出悬浮窗边缘被外层硬裁」。 */
+  min-width: 0;
+  overflow: hidden;
 }
 .tb-ribbon__bigcol {
   display: flex;
@@ -197,6 +204,37 @@ html.keyboard-mode .tb-ribbon__doc-title:focus {
   display: flex;
   flex: 1 1 auto;
   min-height: 0;
+  /* 收缩链钉死：zone 漏设 min-width:0 时 flex 列布局下仍可能被内容撑开，
+     滚动静默失效后内容直抵面板边缘被裁（历史反复出现的根因之一） */
+  min-width: 0;
+}
+/* 可滚动方向的边缘渐隐：比箭头更早给出「还有内容」的视觉暗示（渐隐不拦截点击，
+   下方按钮仍可滚动至可见后操作）；class 由两个编辑器各自的滚动判定 ref 驱动 */
+.tb-ribbon__body-zone::before,
+.tb-ribbon__body-zone::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.tb-ribbon__body-zone::before {
+  left: 0;
+  background: linear-gradient(to right, var(--color-surface) 30%, transparent);
+}
+.tb-ribbon__body-zone::after {
+  right: 0;
+  background: linear-gradient(to left, var(--color-surface) 30%, transparent);
+}
+.tb-ribbon__body-zone.is-fade-l::before {
+  opacity: 1;
+}
+.tb-ribbon__body-zone.is-fade-r::after {
+  opacity: 1;
 }
 .tb-ribbon__body {
   display: flex;

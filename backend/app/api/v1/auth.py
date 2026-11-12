@@ -257,6 +257,9 @@ async def _verify_captcha(db: AsyncSession, captcha_id: str, captcha_code: str) 
     db.add(CaptchaUsed(captcha_id=captcha_id))
     try:
         await db.flush()
+        # 必须立即提交：登录接口成功路径不 commit（get_db 只在异常时 rollback），
+        # 只 flush 的话事务随会话关闭被丢弃，同一票据可无限重放（一次性消费失效）
+        await db.commit()
     except Exception:
         await db.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="验证码已被使用，请刷新后重试")

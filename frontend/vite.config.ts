@@ -51,14 +51,22 @@ export default defineConfig(({ mode }) => {
         additionalLegacyPolyfills: ['regenerator-runtime/runtime'],
       }),
       // 按构建模式把 index.html 的 favicon 与静态 <title> 打包期固化：
-      // favicon 切对应变体且 href 跟随 VITE_BASE（非根路径部署下可达）；
+      // favicon 切对应变体且 href 跟随 VITE_BASE（非根路径部署下可达），
+      // 可用 VITE_APP_FAVICON 指定文件名（按扩展名推断 type，供变体部署覆盖）；
       // title 取 VITE_APP_TITLE（缺省信恒知枢），避免首屏闪现旧名或字面占位符
       {
         name: 'brand-by-mode',
         transformIndexHtml(html) {
           const baseRaw = env.VITE_BASE || '/'
           const base = baseRaw.endsWith('/') ? baseRaw : baseRaw + '/'
-          const fav = mode === 'production' ? { href: 'favicon-portal.ico', type: 'image/x-icon' } : mode === 'production2' || mode === 'development2' ? { href: 'favicon-xtjs.ico', type: 'image/x-icon' } : { href: 'favicon.svg', type: 'image/svg+xml' }
+          const favByExt = (href: string) => ({ href, type: href.endsWith('.png') ? 'image/png' : href.endsWith('.ico') ? 'image/x-icon' : 'image/svg+xml' })
+          const fav = env.VITE_APP_FAVICON?.trim()
+            ? favByExt(env.VITE_APP_FAVICON.trim())
+            : mode === 'production'
+              ? favByExt('favicon-portal.ico')
+              : mode === 'production2' || mode === 'development2'
+                ? favByExt('favicon-xtjs.ico')
+                : favByExt('favicon.svg')
           const title = (env.VITE_APP_TITLE || '').trim() || '信恒知枢'
           return html
             .replace(/<link\s+rel="icon"[^>]*>/, `<link rel="icon" type="${fav.type}" href="${base}${fav.href}" />`)

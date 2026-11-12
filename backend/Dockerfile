@@ -24,9 +24,12 @@ WORKDIR /app
 
 # Install runtime deps (for Pillow / lxml etc.) + Chromium 依赖（打印导出 PDF/OFD：
 # playwright 无头 Chromium 渲染打印 HTML，需一组字体与共享库）
+# 字体取舍：公文字体由前端打印 HTML 以 @font-face 内嵌（printUtils.ts），容器字体只兜底
+# 缺字/回退场景。fonts-noto-cjk 的 TTC 含黑/宋/明全字重共 90MB，兜底用文泉驿正黑（17MB，
+# 含基本汉字集）足够；实测删除后 PDF 导出中文正常，需要更全的字形覆盖时再装回 noto。
 RUN apt-get update && \
     apt-get install -y --no-install-recommends libxml2 libxslt1.1 libjpeg62-turbo \
-      fonts-noto-cjk fonts-wqy-zenhei \
+      fonts-wqy-zenhei \
       libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
       libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
       libgbm1 libpango-1.0-0 libcairo2 libasound2 libatspi2.0-0 && \
@@ -44,8 +47,11 @@ RUN find /usr/local/lib -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null;
 
 # 打印导出（PDF/OFD）：安装无头 Chromium（渲染打印 HTML）。apt 运行库已在上面装齐，
 # 无需 --with-deps；必须排在 COPY . . 之前——放后面会跟应用代码同层失效，
-# 每次改代码都重新下载 Chromium（构建时间翻倍的根源）
-RUN playwright install chromium
+# 每次改代码都重新下载 Chromium（构建时间翻倍的根源）。
+# --only-shell：只装 chrome-headless-shell（261MB）。p.chromium.launch() 无参只跑无头，
+# 实测进程就是 chrome-headless-shell；不带此参数会额外下载完整 chromium（393MB）白占体积。
+# 若将来需要 headless=False（有头渲染/复杂截图），再换回 `install chromium`。
+RUN playwright install --only-shell chromium
 
 # Copy application code
 COPY . .

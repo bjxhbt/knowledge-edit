@@ -5,13 +5,13 @@
         <div class="logo-icon">
           <img :src="brandMarkSrc" alt="" />
         </div>
-        <span v-if="!isCollapsed" class="logo-text">{{ APP_NAME }}</span>
+        <span v-if="!isCollapsed" class="logo-text" :class="{ 'logo-text--long': brand.productName.length > 4 }">{{ brand.productName }}</span>
       </div>
 
       <el-menu :default-active="activeMenu" :collapse="isCollapsed" router class="sidebar-menu" @mouseover="onMenuMouseOver">
         <el-menu-item index="/management" data-route="/management" class="menu-home-brand">
           <el-icon><House /></el-icon>
-          <template #title>{{ APP_NAME }}</template>
+          <template #title>{{ brand.productName }}</template>
         </el-menu-item>
 
         <template v-if="showCoreGroup">
@@ -239,11 +239,12 @@ import { ref, computed, reactive, onBeforeUnmount, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { House, PenLine, Users, Sparkles, MessageCircle, Search, SpellCheck, FileDiff, FileSearch, Settings, ScrollText, Cpu, Webhook, Terminal, TextSearch, FlaskConical, FolderOpen, BookA, LayoutTemplate, ChevronsLeft, ChevronsRight, RefreshCw, Paintbrush, Check, CircleUserRound, ChevronDown, Lock, LogOut, Eye } from 'lucide-vue-next'
-import { APP_NAME, FOOTER_KJB, FOOTER_XTJS } from '../config/app'
-import { getInitialBrand } from '../config/branding'
+import { FOOTER_KJB, FOOTER_XTJS } from '../config/app'
+import { getInitialBrand, brandLogoSrc } from '../config/branding'
 
 // 侧边栏统一品牌标（与 favicon/登录/注册页同源），按部署前缀取 public 产物
-const brandMarkSrc = `${import.meta.env.BASE_URL}logo-mark.svg`
+const brand = getInitialBrand()
+const brandMarkSrc = brandLogoSrc(brand)
 
 // 企业能力菜单（协同/知识库组）的「企业版 Beta」标：仅默认品牌（体验版/社区版）显示，
 // kjb/xtjs 生产租户不挂营销标
@@ -450,7 +451,7 @@ const currentPageTitle = computed(() => {
     return '知识库'
   }
   if (path.startsWith('/collab')) return titleMap['/collab']
-  return titleMap[path] || APP_NAME
+  return titleMap[path] || brand.productName
 })
 
 // 注销并跳转：按登录类型跳「返回主系统」目标（sso→主平台门户根、oauth/xhbt1→认证中心门户根、cos→新2登录页、local→本地登录页）
@@ -667,6 +668,13 @@ async function handleChangePassword() {
   font-weight: normal;
   letter-spacing: 1px;
   white-space: nowrap;
+}
+
+/* 长产品名（如「信恒知枢·文档」7 字）按可用宽度收字号，避免溢出裁字；
+   4 字以内的名字不受影响，仍用 25px */
+.logo-text--long {
+  font-size: 17px;
+  letter-spacing: 0.5px;
 }
 
 /* ---- Menu ---- */

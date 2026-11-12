@@ -67,7 +67,7 @@
           </div>
           <!-- Text input mode -->
           <template v-else-if="compareMode === 'text' && !result">
-            <GovTiptapEditor v-model="htmlA" :page-width="'a4'" :readonly="!!result" />
+            <GovTiptapEditor v-model="htmlA" :page-width="'a4'" :readonly="!!result" :show-immersive="false" />
           </template>
           <!-- Document preview -->
           <template v-else>
@@ -149,7 +149,7 @@
 
           <!-- Text input mode without result -->
           <template v-else-if="compareMode === 'text' && !result">
-            <GovTiptapEditor v-model="htmlB" :page-width="'a4'" />
+            <GovTiptapEditor v-model="htmlB" :page-width="'a4'" :show-immersive="false" />
           </template>
 
           <!-- Result view: inline diff in document -->

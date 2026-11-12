@@ -47,7 +47,7 @@
         </div>
       </div>
 
-      <div class="tb-ribbon__body-zone">
+      <div class="tb-ribbon__body-zone" :class="{ 'is-fade-l': ribbonCanScrollLeft, 'is-fade-r': ribbonCanScrollRight }">
         <div ref="ribbonBodyEl" class="tb-ribbon__body" :class="{ 'tb-ribbon__body--object': st.activeTab === 'table' || st.activeTab === 'image' }" role="tabpanel" @scroll="updateRibbonScrollState" @wheel="onRibbonWheel">
           <!-- ====== 开始 ====== -->
           <template v-if="st.activeTab === 'start'">
@@ -1028,7 +1028,8 @@
             <div class="tb-toolbar-section" role="group" aria-label="显示">
               <div class="tb-toolbar-section__rows">
                 <div class="tb-row">
-                  <button type="button" class="tb-pill-btn tb-pill-btn--wide" :class="{ 'is-on': st.immersive }" :title="st.immersive ? '退出沉浸模式' : '沉浸模式：收起两侧面板与状态栏'" @click="emit('toggle-immersive')">
+                  <!-- showImmersive=false：宿主无可收面板（对比半屏栏/表单内嵌等），按钮不渲染防死按钮 -->
+                  <button v-if="st.showImmersive !== false" type="button" class="tb-pill-btn tb-pill-btn--wide" :class="{ 'is-on': st.immersive }" :title="st.immersive ? '退出沉浸模式' : '沉浸模式：收起两侧面板与状态栏'" @click="emit('toggle-immersive')">
                     <el-icon><FullScreen /></el-icon>{{ st.immersive ? '退出沉浸' : '沉浸模式' }}
                   </button>
                 </div>
@@ -1161,9 +1162,10 @@ function updateRibbonScrollState() {
   const el = ribbonBodyEl.value
   if (!el) return
   const max = el.scrollWidth - el.clientWidth
-  // 到尽头（±1px 容差）即隐藏该侧箭头：极端按钮不被遮挡、可正常点击
-  ribbonCanScrollLeft.value = max > 1 && el.scrollLeft > 1
-  ribbonCanScrollRight.value = max > 1 && el.scrollLeft < max - 1
+  // 阈值取 >0（原 >1）：根 zoom 缩放下亚像素舍入可能只差 1px，视觉上末位按钮已被
+  // 裁掉半格而判定仍认为无溢出、箭头不出现——宁可多显示一次箭头也不漏报
+  ribbonCanScrollLeft.value = max > 0 && el.scrollLeft > 0
+  ribbonCanScrollRight.value = max > 0 && el.scrollLeft < max
 }
 
 function scrollRibbonToolbar(dir: 1 | -1) {

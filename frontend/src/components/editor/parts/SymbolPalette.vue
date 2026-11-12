@@ -25,7 +25,7 @@ function choose(symbol: string) {
     <div class="tb-symbol-palette">
       <div class="tb-color-popover__title">常用符号</div>
       <div class="tb-symbol-grid" role="group" aria-label="常用符号">
-        <button v-for="sym in COMMON_SYMBOLS" :key="sym" type="button" class="tb-symbol-cell" :title="`插入 ${sym}`" @click="choose(sym)">{{ sym }}</button>
+        <button v-for="sym in COMMON_SYMBOLS" :key="sym" type="button" class="tb-symbol-cell" :class="{ 'is-wide': sym.length > 1 }" :title="`插入 ${sym}`" @click="choose(sym)">{{ sym }}</button>
       </div>
       <p class="tb-symbol-hint">点击插入到光标处</p>
     </div>
@@ -44,7 +44,10 @@ function choose(symbol: string) {
 }
 .tb-symbol-grid {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  /* minmax(0,1fr) 而非裸 1fr：裸 1fr 的隐含最小尺寸是内容宽度，「——」双字符格
+     会把所在列撑宽、整网格突破弹层宽度溢出面板边缘（用户实测踩坑）；
+     minmax(0,1fr) 才是真等分 */
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   grid-gap: 4px;
   gap: 4px;
   margin-top: 8px;
@@ -59,6 +62,14 @@ function choose(symbol: string) {
   font-family: '仿宋_GB2312', 'FangSong', serif;
   color: var(--color-text-primary);
   cursor: pointer;
+  box-sizing: border-box;
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* 多字符符号（如「——」）：等分格子放不下两个 16px 全角字符，缩小并紧排 */
+.tb-symbol-cell.is-wide {
+  font-size: 12px;
+  letter-spacing: -2px;
 }
 .tb-symbol-cell:hover {
   border-color: var(--color-primary);

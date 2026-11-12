@@ -21,6 +21,8 @@ export interface RibbonContext {
   embedMode: boolean | undefined
   generating: boolean | undefined
   immersive: boolean | undefined
+  /** 是否展示沉浸模式按钮（宿主无可收面板时为 false，按钮不渲染防死按钮） */
+  showImmersive: boolean | undefined
   numberingMode: 'restart' | 'continue' | undefined
   outlineOn: boolean | undefined
   readonly: boolean | undefined

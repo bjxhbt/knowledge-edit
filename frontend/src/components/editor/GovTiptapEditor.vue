@@ -759,6 +759,9 @@ const props = withDefaults(
     assistantDisabled?: boolean
     /** 沉浸模式：视图页签开关的回显状态（EditorPage 收起两侧面板与状态栏） */
     immersive?: boolean
+    /** 是否展示沉浸模式按钮：沉浸语义=收起宿主的两侧面板与状态栏，宿主没有可收
+     *  面板时（对比页半屏栏、知识库表单内嵌等）必须关掉，否则是点了没反应的死按钮 */
+    showImmersive?: boolean
     /** 底部字数栏是否显示（视图页签开关回显） */
     statusBarOn?: boolean
     /** 右侧栏当前激活面板（null=收起）：大按钮激活态与互斥切换依据 */
@@ -831,6 +834,7 @@ const props = withDefaults(
     assistantDisabled: false,
     formatTemplateSelected: true,
     immersive: false,
+    showImmersive: true,
     statusBarOn: true,
     redHeaderEnabled: true,
     activeRightPanel: null,

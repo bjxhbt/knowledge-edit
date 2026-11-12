@@ -29,7 +29,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import { formatNumber, DEFAULT_NUMBERING, numberingConfigFromRules, type NumberingConfig } from './shared/headingNumbering'
+import { formatNumber, DEFAULT_NUMBERING, numberingConfigFromRules, type NumberingConfig } from '@zhishu/editor'
 import type { FormatStyleRules } from '../../api/modules/formatTemplate'
 
 interface Heading {

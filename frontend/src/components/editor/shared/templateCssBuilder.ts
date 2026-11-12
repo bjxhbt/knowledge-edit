@@ -7,7 +7,7 @@
  * 3. buildInlineStyleMap() → getNumberedHtml() 的内联 style map
  */
 import type { FormatStyleRules, ElementStyle } from '../../../api/modules/formatTemplate'
-import { DEFAULT_MARGINS } from '../pageMargins'
+import { DEFAULT_MARGINS } from '@zhishu/editor'
 
 // ── 字体文件（经 utils/fontAssets 单点导入；社区版空 URL 回退系统字体族）──────
 

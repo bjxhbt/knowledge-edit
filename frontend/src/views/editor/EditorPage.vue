@@ -261,7 +261,7 @@ import { parseHtmlToBlocks, diffBlocks, applyAcceptReject, resolveDiff, preserve
 import { printGovDocument } from '../../utils/printUtils'
 import { copyRichTextToClipboard } from '../../utils/clipboard'
 import { ACTIVE_DOC_KEY, LAST_EDITED_DOC_KEY } from '../../utils/editorStorage'
-import { DEFAULT_MARGINS, GENERAL_MARGINS } from '../../components/editor/pageMargins'
+import { DEFAULT_MARGINS, GENERAL_MARGINS } from '@zhishu/editor'
 import { GENERAL_DEFAULT_RULES, defaultFormatRulesForGroup } from '../../components/editor/shared/govStyles'
 import type { PaginationStats } from '../../extensions/paginationEngine'
 import { createDefaultPageLayout, createDefaultSectionGeometry, clonePageLayout, ensurePageSection, normalizePageLayout, type PageLayout, type PageSectionGeometry } from '../../extensions/pageLayout'

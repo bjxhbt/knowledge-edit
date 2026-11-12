@@ -14,7 +14,7 @@
 import type { ElementStyle, FormatStyleRules, GovStructureProfile } from '../../api/modules/formatTemplate'
 import { structureProfileOf } from '../../api/modules/formatTemplate'
 import { expectedStyleForRole, recognizeGovComponents, type GovComponentRole } from './govDocStructure'
-import { GB_T_MARGINS as GB_T_9704_MARGINS } from './pageMargins'
+import { GB_T_MARGINS as GB_T_9704_MARGINS } from '@zhishu/editor'
 import { PT_TO_PX } from '../../utils/fontEcho'
 
 export type FormatCheckCategory = 'structure' | 'style' | 'page'

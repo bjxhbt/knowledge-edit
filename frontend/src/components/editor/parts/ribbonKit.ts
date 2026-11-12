@@ -3,7 +3,7 @@
 // 直引图标由两个组件各自的 import 提供。选项常量与纯函数一并收口于此。
 
 import { defineComponent, h } from 'vue'
-import { DEFAULT_MARGINS, GB_T_MARGINS } from '../pageMargins'
+import { DEFAULT_MARGINS, GB_T_MARGINS } from '@zhishu/editor'
 import { PAGE_SIZE_PRESETS, type PageNumberFormat } from '../../../extensions/pageLayout'
 
 export type RibbonTabKey = 'start' | 'insert' | 'page' | 'review' | 'view' | 'table' | 'image'

@@ -27,7 +27,7 @@ import { listActiveFormatTemplates, normalizeFontSize, type FormatTemplate, type
 import { DOC_TYPE_OPTIONS } from '../utils/docTypes'
 import { derivePropFieldsFromMetadata, sanitizePropFields } from '../utils/docProps'
 import { extractH1Title } from '../utils/titleExtract'
-import { DEFAULT_MARGINS } from '../components/editor/pageMargins'
+import { DEFAULT_MARGINS } from '@zhishu/editor'
 
 // ── 常量 ──────────────────────────────────────────────────────────
 

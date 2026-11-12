@@ -1,8 +1,8 @@
 import { GOV_FONT_ASSETS } from './fontAssets'
 const { xiaoBiaoSong: fontXiaoBiaoSong, hei: fontHei, kai: fontKai, fangSong: fontFangSong } = GOV_FONT_ASSETS
 import { buildPrintCss } from '../components/editor/shared/templateCssBuilder'
-import { DEFAULT_NUMBERING, numberingConfigFromRules, numberingContentCss } from '../components/editor/shared/headingNumbering'
-import { DEFAULT_MARGINS } from '../components/editor/pageMargins'
+import { DEFAULT_NUMBERING, numberingConfigFromRules, numberingContentCss } from '@zhishu/editor'
+import { DEFAULT_MARGINS } from '@zhishu/editor'
 import { PAGE_SIZE_PRESETS, resolvePaperDimensions } from '../extensions/pageLayout'
 import type { FormatStyleRules } from '../api/modules/formatTemplate'
 

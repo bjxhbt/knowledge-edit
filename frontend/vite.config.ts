@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import legacy from '@vitejs/plugin-legacy'
+import { fileURLToPath } from 'node:url'
 
 // 各环境构建产物目录名（同机并存时区分；URL 仍统一走 VITE_BASE 前缀，nginx 用 alias 映射到不同物理目录）
 const OUT_DIR_BY_MODE: Record<string, string> = {
@@ -33,6 +34,13 @@ export default defineConfig(({ mode }) => {
   const stripKht = (p: string) => p.replace(/^\/kht/, '')
   return {
     base: env.VITE_BASE || '/',
+    // workspace 底座包：别名直指包源码（源码包无构建步骤，规避 node_modules
+    // symlink 与 optimizeDeps 的歧义）；tsconfig paths 同步此映射
+    resolve: {
+      alias: {
+        '@zhishu/editor': fileURLToPath(new URL('./packages/editor/src', import.meta.url)),
+      },
+    },
     define: {
       __ENABLE_EDITOR__: JSON.stringify(modules.includes('editor')),
       __ENABLE_AI__: JSON.stringify(modules.includes('ai')),

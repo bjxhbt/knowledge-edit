@@ -1,5 +1,5 @@
 import { cjkNumber } from './cjkNumber'
-import type { FormatStyleRules } from '../../../api/modules/formatTemplate'
+import type { FormatStyleRules } from './formatTypes'
 
 export interface HeadingNum {
   level: 2 | 3 | 4 | 5

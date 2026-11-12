@@ -17,7 +17,7 @@ import { getApiErrorMessage } from '../api/request'
 import type { FormatStyleRules } from '../api/modules/formatTemplate'
 import { buildPrintDocumentHtml, printGovDocument } from '../utils/printUtils'
 import { saveBlobAs, ofdDroppedImageCount } from '../utils/saveFile'
-import type { PageMargins } from '../components/editor/pageMargins'
+import type { PageMargins } from '@zhishu/editor'
 
 export interface DocPrintExportDeps {
   currentDocId: () => string | null | undefined

@@ -32,7 +32,7 @@
 import { computed } from 'vue'
 import type { FormatTemplate, FormatStyleRules } from '../../api/modules/formatTemplate'
 import { buildInlineStyleMap } from './shared/templateCssBuilder'
-import { formatNumber, numberingConfigFromRules } from './shared/headingNumbering'
+import { formatNumber, numberingConfigFromRules } from '@zhishu/editor'
 
 const props = defineProps<{
   tpl: FormatTemplate

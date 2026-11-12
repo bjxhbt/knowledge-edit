@@ -176,11 +176,11 @@ import { compressImageFile, formatFileSize, loadImageMeta } from '../../utils/im
 import WatermarkOverlay from '../base/WatermarkOverlay.vue'
 import { useWatermark } from '../../composables/useWatermark'
 import PageChromeOverlay from './PageChromeOverlay.vue'
-import { computeHeadingNumbering, numberingClassSuffix, numberingConfigFromRules } from './shared/headingNumbering'
+import { computeHeadingNumbering, numberingClassSuffix, numberingConfigFromRules } from '@zhishu/editor'
 import { GovBlockFontStyle } from '../../extensions/blockFontStyle'
 import { extractH1Title } from '../../utils/titleExtract'
 import AiRewritePopover from './shared/AiRewritePopover.vue'
-import FindReplacePanel from './shared/FindReplacePanel.vue'
+import { FindReplacePanel } from '@zhishu/editor'
 import { useFindReplaceTiptap } from './useFindReplaceTiptap'
 import { buildInlineStyleMap, styleToInlineAttr } from './shared/templateCssBuilder'
 import { GBT9704_DEFAULT_RULES } from './shared/govStyles'
@@ -200,7 +200,7 @@ import { GovTextAlign } from '../../extensions/textAlign'
 import { createPaginationPlugin, createPaginationHistory, isBlankParagraph, type PaginationStats } from '../../extensions/paginationEngine'
 import { buildBandedPagedHtml, createCollabPaginationPlugin, type CollabPaginationStatsPayload } from '../../extensions/collabPaginationEngine'
 import { DEFAULT_SECTION_ID, PAGE_SIZE_PRESETS, createDefaultSectionGeometry, decoratePagedHtml, ensurePageSection, mmToPxNumber, normalizePageLayout, removePageSection, resolvePaperDimensions, writePageChromeContent, type PageLayout, type PageNumberFormat, type PageNumberSetting, type PageSectionGeometry } from '../../extensions/pageLayout'
-import { DEFAULT_MARGINS, GB_T_MARGINS } from './pageMargins'
+import { DEFAULT_MARGINS, GB_T_MARGINS } from '@zhishu/editor'
 import {
   RibbonTabKey,
   AlignLeftIcon,

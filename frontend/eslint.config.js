@@ -49,6 +49,26 @@ export default tseslint.config(
     },
   },
 
+  // 包边界门禁：workspace 底座包（packages/**）禁止反向依赖应用层 src/——
+  // 这是「开源=纯子集」从导出脚本红线升级为依赖图约束的第一步；包需要的
+  // 一切要么自带，要么经注入（configureEditor）获得
+  {
+    files: ['packages/**/*.ts', 'packages/**/*.vue'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(\.\./)+src/',
+              message: '包代码禁止反向依赖应用层 src/（包边界约束：自带或注入，不得直接 import 应用代码）',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // 忽略目录
   {
     ignores: ['dist/**', 'node_modules/**', '.venv/**'],

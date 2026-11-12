@@ -1,49 +1,10 @@
 import request from '../request'
 import { FONT_FAMILY_STACKS, FONT_FAMILY_LABELS, FONT_SIZES } from '../../utils/fontEcho'
 
-// ── 类型定义 ──────────────────────────────────────────────────────────
+// ── 类型定义（已下沉 @zhishu/editor 底座包，此处 re-export 保持既有 import 路径不变）──
+import type { ElementStyle, GovStructureProfile, TemplateStructure, FormatStyleRules } from '@zhishu/editor'
 
-export interface ElementStyle {
-  fontFamily?: string
-  fontSize?: string
-  lineHeight?: string
-  textIndent?: string
-  textAlign?: string
-  fontWeight?: string
-  numbering?: string
-  margin?: string
-  padding?: string
-  width?: string
-  paddingLeft?: string
-  /** 段前间距（CSS 值，如 13pt）；一键排版写入块级 spaceBefore */
-  marginTop?: string
-  /** 段后间距（CSS 值，如 13pt）；一键排版写入块级 spaceAfter */
-  marginBottom?: string
-}
-
-/** 文体结构分型：一键排版与格式校验按 profile 启用对应成分识别
- *  gov=公文（标题/序数小标题/主送/附件/落款/日期）；
- *  general=通用（标题+阿拉伯层级+正文）；academic=论文（通用+摘要/关键词/参考文献）。
- *  缺省按 gov 处理（兼容早期无 structure 的模板）。 */
-export type GovStructureProfile = 'gov' | 'general' | 'academic'
-
-export interface TemplateStructure {
-  profile?: GovStructureProfile
-}
-
-export interface FormatStyleRules {
-  /** 结构分型定义（一键排版/格式校验共用）；缺省 gov */
-  structure?: TemplateStructure
-  h1?: ElementStyle
-  h2?: ElementStyle
-  h3?: ElementStyle
-  h4?: ElementStyle
-  h5?: ElementStyle
-  p?: ElementStyle
-  li?: ElementStyle
-  list?: ElementStyle
-  table?: ElementStyle
-}
+export type { ElementStyle, GovStructureProfile, TemplateStructure, FormatStyleRules }
 
 /** 读取规则的结构分型（缺省 gov 兜底） */
 export function structureProfileOf(rules: FormatStyleRules | undefined | null): GovStructureProfile {

@@ -14,7 +14,7 @@ import { finalizeDoc } from '../api/modules/docassist'
 import { getApiErrorMessage } from '../api/request'
 import { extractH1Title } from '../utils/titleExtract'
 import { useDocPrintExport } from './useDocPrintExport'
-import type { PageMargins } from '../components/editor/pageMargins'
+import type { PageMargins } from '@zhishu/editor'
 
 export interface SaveStatus {
   type: 'idle' | 'dirty' | 'saving' | 'saved'

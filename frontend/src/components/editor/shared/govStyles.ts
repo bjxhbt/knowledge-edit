@@ -10,7 +10,7 @@
 //   正文(p):     仿宋_GB2312 三号(16pt)
 //   行间距:      固定值 28 磅
 
-import type { FormatStyleRules } from '../../api/modules/formatTemplate'
+import type { FormatStyleRules } from '../../../api/modules/formatTemplate'
 
 // ── GB/T 9704-2012 结构化规则数据 ──────────────────────────────────────
 
@@ -96,7 +96,7 @@ export const GBT9704_DEFAULT_RULES: FormatStyleRules = {
 }
 
 // 字体文件经 utils/fontAssets 单点导入（社区版覆盖层置空 URL，回退系统字体族）
-import { GOV_FONT_ASSETS } from '../../utils/fontAssets'
+import { GOV_FONT_ASSETS } from '../../../utils/fontAssets'
 
 const { xiaoBiaoSong: fontXiaoBiaoSong, hei: fontHei, kai: fontKai, fangSong: fontFangSong } = GOV_FONT_ASSETS
 

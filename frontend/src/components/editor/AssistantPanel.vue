@@ -321,9 +321,9 @@ import type { PageMargins } from './pageMargins'
 import type { FormatStyleRules, ElementStyle, FormatTemplate, GovStructureProfile } from '../../api/modules/formatTemplate'
 import { FONT_OPTIONS, FONT_SIZE_OPTIONS, TEXT_INDENT_OPTIONS, NUMBERING_FORMAT_OPTIONS, SPACING_OPTIONS, normalizeFontSize, createUserFormatTemplate, structureProfileOf } from '../../api/modules/formatTemplate'
 import { GOV_ROLE_OPTIONS, govRoleRuleKey, type GovComponentRole } from './govDocStructure'
-import { defaultFormatRulesForGroup } from '../WangEditor/govStyles'
-import { buildInlineStyleMap } from '../WangEditor/templateCssBuilder'
-import { formatNumber, numberingConfigFromRules } from '../WangEditor/headingNumbering'
+import { defaultFormatRulesForGroup } from './shared/govStyles'
+import { buildInlineStyleMap } from './shared/templateCssBuilder'
+import { formatNumber, numberingConfigFromRules } from './shared/headingNumbering'
 import FormatTemplatePickerDialog from './FormatTemplatePickerDialog.vue'
 
 // 排版编辑的合并基底按文体组：通用写作=商务风默认，公文/事务=GB/T 9704

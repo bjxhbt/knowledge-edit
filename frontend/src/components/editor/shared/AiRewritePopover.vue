@@ -55,7 +55,7 @@
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Loading } from '@element-plus/icons-vue'
-import { localRewriteStream } from '../../api/modules/aiChat'
+import { localRewriteStream } from '../../../api/modules/aiChat'
 
 type RewriteState = 'prompting' | 'streaming' | 'done'
 

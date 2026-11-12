@@ -31,8 +31,8 @@
  */
 import { computed } from 'vue'
 import type { FormatTemplate, FormatStyleRules } from '../../api/modules/formatTemplate'
-import { buildInlineStyleMap } from '../WangEditor/templateCssBuilder'
-import { formatNumber, numberingConfigFromRules } from '../WangEditor/headingNumbering'
+import { buildInlineStyleMap } from './shared/templateCssBuilder'
+import { formatNumber, numberingConfigFromRules } from './shared/headingNumbering'
 
 const props = defineProps<{
   tpl: FormatTemplate

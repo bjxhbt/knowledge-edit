@@ -88,8 +88,9 @@ class Settings(BaseSettings):
     OAUTH2_CLIENT_SECRET: str = ""
     OAUTH2_REDIRECT_URI: str = ""
 
-    # 文档转 Markdown 公共服务
-    CONVERTER_BASE_URL: str = "http://192.168.4.199:8080"
+    # 文档转 Markdown 公共服务：默认空=未配置快速失败（fd008eb，给出准确原因），
+    # 需要的部署在 env 显式配置；不写死内网地址（会随开源导出泄露）
+    CONVERTER_BASE_URL: str = ""
     CONVERTER_API_KEY: str = ""
     CONVERTER_TIMEOUT: int = 120
 

@@ -6,12 +6,12 @@
  * 2. buildPrintCss()     → 打印窗口样式
  * 3. buildInlineStyleMap() → getNumberedHtml() 的内联 style map
  */
-import type { FormatStyleRules, ElementStyle } from '../../api/modules/formatTemplate'
-import { DEFAULT_MARGINS } from '../editor/pageMargins'
+import type { FormatStyleRules, ElementStyle } from '../../../api/modules/formatTemplate'
+import { DEFAULT_MARGINS } from '../pageMargins'
 
 // ── 字体文件（经 utils/fontAssets 单点导入；社区版空 URL 回退系统字体族）──────
 
-import { GOV_FONT_ASSETS } from '../../utils/fontAssets'
+import { GOV_FONT_ASSETS } from '../../../utils/fontAssets'
 
 const { xiaoBiaoSong: fontXiaoBiaoSong, hei: fontHei, kai: fontKai, fangSong: fontFangSong } = GOV_FONT_ASSETS
 

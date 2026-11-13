@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 常用符号插入面板（通用）：触发按钮由宿主经默认插槽传入（同 TableGridPicker
  *  的插槽约定），点选符号以 insert 事件交回宿主写入光标处。 */
-import { createPopperZoomOptions } from '../../../utils/popperZoom'
+import { createPopperZoomOptions } from '@zhishu/editor/utils/popperZoom'
 import { COMMON_SYMBOLS } from '../../../utils/fontEcho'
 
 // 根级 zoom（<1920 视口）下浮层定位双重缩放补偿

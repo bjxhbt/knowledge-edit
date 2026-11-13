@@ -117,7 +117,7 @@
 import { ref, computed } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Tickets } from '@element-plus/icons-vue'
-import { listMyFormatTemplates, createUserFormatTemplate, updateUserFormatTemplate, deleteUserFormatTemplate, type FormatTemplate, type FormatStyleRules, type ElementStyle, FONT_OPTIONS, FONT_SIZE_OPTIONS, LINE_HEIGHT_OPTIONS, TEXT_INDENT_OPTIONS, FONT_WEIGHT_OPTIONS, NUMBERING_FORMAT_OPTIONS, normalizeFontSize } from '../../api/modules/formatTemplate'
+import { listMyFormatTemplates, createUserFormatTemplate, updateUserFormatTemplate, deleteUserFormatTemplate, type FormatTemplate, type FormatStyleRules, type ElementStyle, FONT_OPTIONS, FONT_SIZE_OPTIONS, LINE_HEIGHT_OPTIONS, TEXT_INDENT_OPTIONS, FONT_WEIGHT_OPTIONS, NUMBERING_FORMAT_OPTIONS, normalizeFontSize } from '@zhishu/editor/api/modules/formatTemplate'
 import { formatShortDateTime } from '../../utils/date'
 import { getApiErrorMessage } from '../../api/request'
 

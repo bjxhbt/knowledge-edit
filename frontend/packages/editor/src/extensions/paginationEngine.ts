@@ -4,7 +4,7 @@ import type { EditorView } from '@tiptap/pm/view'
 import { ReplaceStep } from '@tiptap/pm/transform'
 import { updateColumnsOnResize } from '@tiptap/pm/tables'
 import { trackChangeKey } from './trackChanges'
-import { createRafScheduler } from '../composables/useRafScheduler'
+import { createRafScheduler } from '@zhishu/editor/composables/useRafScheduler'
 
 export interface PaginationStats {
   pageCount: number
@@ -530,11 +530,90 @@ export function createPaginationPlugin(options: PaginationOptions) {
             return true
           }
         }
+        // 列表后的空行（页面直接子空段落、前一块是列表）：Backspace 删除空行
+        // 本身，光标落到列表末条目末尾。交给 PM 默认会把空段 join 进列表末条目
+        // 变成"内嵌空行"——行删不掉，前缀还多挂一行。
+        if (event.key === 'Backspace' && state.selection.empty) {
+          const $h = state.selection.$head
+          if ($h.depth === 2 && $h.node(1).type.name === options.pageNodeName && $h.node(2).type.name === 'paragraph' && $h.node(2).content.size === 0 && $h.pos === $h.before(2) + 1 && $h.index(1) > 0) {
+            const prevSibling = $h.node(1).child($h.index(1) - 1)
+            if (prevSibling.type.name === 'bulletList' || prevSibling.type.name === 'orderedList') {
+              const pageAt = $h.before(1)
+              const pageRef = pages.find(item => item.pos === pageAt)
+              if (pageRef) {
+                const paraStart = $h.before(2)
+                if (pageRef.node.childCount > 1) tr.delete(paraStart, paraStart + $h.node(2).nodeSize)
+                else tr.delete(pageAt, pageAt + pageRef.node.nodeSize)
+                // 光标必须落在列表末条目末段落内部（越过 ul/li/p 三层闭合 token）：
+                // 用 paraStart-1 会被 near() 兜到 ul 边界的深度 2 位置（GapCursor 态），
+                // 下一次回车在列表守卫处静默失效（「按一下没反应，再按一下才正常」）
+                setCaret(paraStart - 3)
+                event.preventDefault()
+                view.dispatch(tr)
+                return true
+              }
+            }
+          }
+        }
+
         if (!state.selection.empty) return false
         const $head = state.selection.$head
         // 光标必须位于「页面直接子段落」内（含段内 text，depth≥3 也接受）。
         if ($head.depth < 2) return false
         if ($head.node(1).type.name !== options.pageNodeName) return false
+        // 光标位于「页首列表首条目首段行首」按 Backspace：镜像跨页合并——条目
+        // 壳删除、文字接进上一页末块（末段或同型列表的末条目），与 Delete 分支
+        // 的下一页首列表互为镜像；图片/表格/分页符场景仍走各自既有分支。
+        if (event.key === 'Backspace' && $head.depth >= 4 && ($head.node(2).type.name === 'orderedList' || $head.node(2).type.name === 'bulletList') && $head.node(3).type.name === 'listItem' && $head.node(4).type.name === 'paragraph' && $head.index(1) === 0 && $head.node(2) === $head.node(1).firstChild && $head.node(3) === $head.node(2).firstChild && $head.node(4) === $head.node(3).firstChild && $head.pos === $head.before(4) + 1) {
+          const listPagePos = $head.before(1)
+          const listPageIndex = pages.findIndex(p => p.pos === listPagePos)
+          const listPage = listPageIndex >= 0 ? pages[listPageIndex] : null
+          const prevPage = listPageIndex > 0 ? pages[listPageIndex - 1] : null
+          const prevLast = prevPage?.node.lastChild
+          if (listPage && prevPage && prevLast && (prevLast.type.name === 'paragraph' || prevLast.type.name === $head.node(2).type.name)) {
+            const listNode = $head.node(2)
+            const liNode = $head.node(3)
+            const paraNode = $head.node(4)
+            const listStart = listPagePos + 1
+            const liStart = listStart + 1
+            const singleLi = listNode.childCount === 1
+            const singlePara = liNode.childCount === 1
+            if (listPage.node.childCount === 1 && singleLi) {
+              tr.delete(listPagePos, listPagePos + listPage.node.nodeSize)
+            } else if (singleLi) {
+              tr.delete(listStart, listStart + listNode.nodeSize)
+            } else if (singlePara) {
+              tr.delete(liStart - 1, liStart - 1 + liNode.nodeSize)
+            } else {
+              tr.delete(liStart, liStart + paraNode.nodeSize)
+            }
+            // 删除范围全在本页，上一页位置不受影响
+            if (prevLast.type.name === 'paragraph') {
+              // 文字并入上页末段
+              const prevLastStart = prevPage.pos + 1 + prevPage.node.content.size - prevLast.nodeSize
+              const prevLastEnd = prevLastStart + 1 + prevLast.content.size
+              if (paraNode.content.size > 0) {
+                tr.insert(prevLastEnd, paraNode.content)
+                setCaret(prevLastEnd + paraNode.content.size)
+              } else {
+                setCaret(prevLastEnd)
+              }
+            } else {
+              // 上页末是同型列表：首条目文字接进末条目末段（前缀语义延续，
+              // 而不是落给默认 lift 把条目拽出列表丢前缀）
+              const listContentEnd = prevPage.pos + 1 + prevPage.node.content.size
+              if (paraNode.content.size > 0) {
+                tr.insert(listContentEnd - 2, paraNode.content)
+                setCaret(listContentEnd - 2 + paraNode.content.size)
+              } else {
+                setCaret(listContentEnd - 2)
+              }
+            }
+            event.preventDefault()
+            view.dispatch(tr)
+            return true
+          }
+        }
         if ($head.node(2).type.name !== 'paragraph') return false
         const paraStart = $head.before(2) // 段落起点
         const paraEnd = $head.after(2) // 段落之后
@@ -604,8 +683,40 @@ export function createPaginationPlugin(options: PaginationOptions) {
           const nextFirst = nextPage.node.firstChild
           if (!nextFirst) return false
           if (deleteAdjacentAtomic(nextFirst, nextPage, 0, $head.pos)) return true
-          // 下一页首块不是段落（标题/列表/引用等容器块）：走"内容裸插"会毁掉
-          // 块级结构（标题降级成正文、列表被拆散），按键无效交给默认更安全。
+          // 下一页首块是列表：Word 语义——首条目文字并入当前段末、条目原点随壳
+          // 消失（列表只剩该条目时连列表壳删、页面只剩该列表时连整页删），其余
+          // 条目保持列表态留在原页。此前这里直接 return false（按键"无效"）。
+          if (nextFirst.type.name === 'orderedList' || nextFirst.type.name === 'bulletList') {
+            const firstLi = nextFirst.firstChild
+            const firstPara = firstLi?.firstChild
+            if (firstLi && firstPara && firstPara.type.name === 'paragraph') {
+              const listStart = nextPage.pos + 1
+              const liStart = listStart + 1
+              const singleLi = nextFirst.childCount === 1
+              const singlePara = firstLi.childCount === 1
+              if (nextPage.node.childCount === 1 && singleLi) {
+                tr.delete(nextPage.pos, nextPage.pos + nextPage.node.nodeSize)
+              } else if (singleLi) {
+                tr.delete(listStart, listStart + nextFirst.nodeSize)
+              } else if (singlePara) {
+                tr.delete(liStart - 1, liStart - 1 + firstLi.nodeSize)
+              } else {
+                tr.delete(liStart, liStart + firstPara.nodeSize)
+              }
+              if (firstPara.content.size > 0) {
+                // 删除范围在光标之后，$head.pos 不受映射影响
+                tr.insert($head.pos, firstPara.content)
+                setCaret($head.pos + firstPara.content.size)
+              } else {
+                setCaret($head.pos)
+              }
+              event.preventDefault()
+              view.dispatch(tr)
+              return true
+            }
+          }
+          // 下一页首块不是段落（标题/引用等容器块）：走"内容裸插"会毁掉
+          // 块级结构（标题降级成正文），按键无效交给默认更安全。
           if (nextFirst.type.name !== 'paragraph') return false
           // 下一页首段：内容并入当前段（空行则只删段）
           const nextStart = nextPage.pos + 1
@@ -814,6 +925,21 @@ export function createPaginationPlugin(options: PaginationOptions) {
               }
             } catch (flowError) {
               console.error('[pagination] table flow failed', flowError)
+            }
+          }
+
+          // 列表条目回流：整块 merge 不适用（下页列表整体放不下）时，把放得下
+          // 的条目逐条搬回上页（与表格行回流同构的 WPS 分页语义；修复"删空行
+          // 腾出空间但列表整体滞留下页留白"）
+          const listFlow = layoutDamped ? null : findListFlowCandidate(pages, breakOptions)
+          if (listFlow) {
+            try {
+              if (applyListFlow(currentView, listFlow, options.pageNodeName, breakOptions)) {
+                changed = true
+                return
+              }
+            } catch (listFlowError) {
+              console.error('[pagination] list flow failed', listFlowError)
             }
           }
 
@@ -1617,6 +1743,45 @@ function findTableFlowCandidate(pages: PageRef[], breakOptions: BreakNodeOptions
 /** 表格行回流：把下一页首表搬上上一页（续表则先 rejoinSplitTable 并回上页末表），
  *  随后由 overflow 通道按行在正确位置重切——复用 rowspan 占位、表头克隆、
  *  baseRow 的全部既有机制。行级流动让上一页被填满而不是留大空白。 */
+/** 列表整并回流候选（Word 语义：列表是正文的一种，回来也走与下去相同的
+ *  条目级切分）。下一页以列表开头、上一页放得下至少一个条目但放不下整列表
+ *  时触发：把整列表并回上一页（同型续段并入上页末列表 = rejoin；否则独立
+ *  列表壳追加 = append），随后 overflow 通道按条目在正确位置重切——与"下去"
+ *  用的是同一套 findListLiCut/fixListContinuationStart 机制，量尺唯一，绝不
+ *  出现"量出来放得下、排出来放不下"的往返抖动。整列表放得下的场景由通用
+ *  findFirstMergeCandidate 先行处理，不会走到这里。 */
+function findListFlowCandidate(pages: PageRef[], breakOptions: BreakNodeOptions): { current: PageRef; next: PageRef; kind: 'rejoin' | 'append'; itemCount: number } | null {
+  for (let index = 0; index < pages.length - 1; index += 1) {
+    const current = pages[index]
+    const next = pages[index + 1]
+    const tail = next.node.firstChild
+    if (!tail || (tail.type.name !== 'orderedList' && tail.type.name !== 'bulletList')) continue
+    if (tail.childCount < 2) continue
+    if (isPageBreakNode(tail, breakOptions.pageBreakNodeName) || isSectionBreakNode(tail, breakOptions.sectionBreakNodeName)) continue
+    const head = current.node.lastChild
+    if (head && (isPageBreakNode(head, breakOptions.pageBreakNodeName) || isSectionBreakNode(head, breakOptions.sectionBreakNodeName))) continue
+    if (isFlowExoticSection(current.dom) || isFlowExoticSection(next.dom)) continue
+    const listEl = next.dom.firstElementChild
+    if (!listEl) continue
+    const currentBottom = getPageContentBottom(current.dom)
+    const currentChildren = Array.from(current.dom.children)
+    const last = currentChildren[currentChildren.length - 1]
+    const lastBottom = last ? getMarginBoxBottom(last as HTMLElement) : getPageContentTop(current.dom)
+    const free = currentBottom - lastBottom
+    if (free <= EPSILON) continue
+    // 触发条件：整列表放不下（否则通用 merge 已处理），但首条目放得下
+    //（保证并回重切后至少回一个条目，不白做交易）
+    const wholeH = getMarginBoxHeight(listEl as HTMLElement)
+    if (wholeH <= free - EPSILON) continue
+    const firstLi = listEl.children[0] as HTMLElement | undefined
+    if (!firstLi) continue
+    if (getMarginBoxHeight(firstLi) > free - EPSILON) continue
+    const kind = head && head.type.name === tail.type.name && tail.attrs.listContinuation === true ? 'rejoin' : 'append'
+    return { current, next, kind, itemCount: tail.childCount }
+  }
+  return null
+}
+
 function applyTableFlow(view: EditorView, candidate: { current: PageRef; next: PageRef; kind: 'rejoin' | 'append' }, pageNodeName: string, breakOptions: BreakNodeOptions) {
   const pageType = view.state.schema.nodes[pageNodeName]
   if (!pageType) return false
@@ -1652,6 +1817,77 @@ function applyTableFlow(view: EditorView, candidate: { current: PageRef; next: P
     if (pos < tailStart) return pos
     if (pos < tailStart + tail.nodeSize) return candidate.kind === 'rejoin' ? pos - 2 - tailCloneSize : pos - 2
     return pos
+  })
+  tr.setMeta('pagination', true).setMeta('addToHistory', false)
+  view.dispatch(tr)
+  return true
+}
+
+/** 列表条目级回流的应用：把下页首列表的前 N 条搬到上页（rejoin 并入上页末
+ *  列表 / append 新建列表壳），余下条目留在下页并按原号续算。布局事务，
+ *  不入撤销栈；选区换算为近似值（自动回流时光标通常不在被搬条目内，
+ *  TextSelection.between 自带就近合法化兜底）。 */
+function applyListFlow(view: EditorView, candidate: { current: PageRef; next: PageRef; kind: 'rejoin' | 'append'; itemCount: number }, pageNodeName: string, breakOptions: BreakNodeOptions) {
+  const pageType = view.state.schema.nodes[pageNodeName]
+  if (!pageType) return false
+  const current = candidate.current
+  const next = candidate.next
+  const head = current.node.lastChild
+  const tail = next.node.firstChild
+  if (!tail || (tail.type.name !== 'orderedList' && tail.type.name !== 'bulletList')) return false
+  if (candidate.itemCount < 1 || candidate.itemCount > tail.childCount) return false
+
+  const movedNodes: PMNode[] = []
+  const remainderNodes: PMNode[] = []
+  tail.forEach((li, _offset, liIndex) => {
+    ;(liIndex < candidate.itemCount ? movedNodes : remainderNodes).push(li)
+  })
+  if (!movedNodes.length) return false
+
+  const currentNodes = fragmentNodes(current.node.content)
+  const nextNodes = fragmentNodes(next.node.content)
+  const isOrdered = tail.type.name === 'orderedList'
+  // 余下条目留在下页：有序列表按已搬条数顺延 start 并打续段标记
+  const tailStart0 = Number(tail.attrs.start) || 1
+  const restAttrs = isOrdered ? { ...tail.attrs, start: tailStart0 + candidate.itemCount, listContinuation: true } : { ...tail.attrs }
+  const remainderList = tail.type.create(restAttrs, Fragment.fromArray(remainderNodes), tail.marks)
+
+  let joinedNodes: PMNode[]
+  if (candidate.kind === 'rejoin' && head && head.type.name === tail.type.name) {
+    // 并入上页末列表：沿用 head 的 attrs（gov-ml/start 等），续号天然连续
+    joinedNodes = [...currentNodes.slice(0, -1), tail.type.create(head.attrs, head.content.append(Fragment.fromArray(movedNodes)), head.marks)]
+  } else {
+    // 上页尾新建列表壳：attrs 沿用 tail，搬回条目保持原号
+    joinedNodes = [...currentNodes, tail.type.create({ ...tail.attrs }, Fragment.fromArray(movedNodes), tail.marks)]
+  }
+
+  const currentSectionId = String(current.node.attrs.sectionId || breakOptions.defaultSectionId)
+  const mergedSectionId = sectionIdForPageNodes(joinedNodes, currentSectionId, breakOptions)
+  const merged = createPage(pageType, pageAttrsWithSection(current.node.attrs as Record<string, unknown>, mergedSectionId), joinedNodes, view.state.schema)
+  // 整并（itemCount == childCount，余下为空）时下一页消失，单页替换；
+  // 余下还有条目时保留下一页（overflow 通道随后按条目重切）
+  const replacement = remainderNodes.length
+    ? (() => {
+        const restPageNodes = [remainderList, ...nextNodes.slice(1)]
+        const restSectionId = sectionIdForFlowNodes(restPageNodes, String(next.node.attrs.sectionId || mergedSectionId), breakOptions)
+        const restPage = createPage(pageType, pageAttrsWithSection(next.node.attrs as Record<string, unknown>, restSectionId), restPageNodes, view.state.schema)
+        return [merged, restPage]
+      })()
+    : [merged]
+
+  const tailStart = next.pos + 1
+  let movedSize = 0
+  movedNodes.forEach(node => {
+    movedSize += node.nodeSize
+  })
+  const currentContentEnd = current.pos + 1 + current.node.content.size
+  const movedBase = candidate.kind === 'rejoin' ? currentContentEnd - 1 : currentContentEnd + 2
+  const newNextStart = current.pos + merged.nodeSize
+  const tr = view.state.tr.replaceWith(current.pos, next.pos + next.node.nodeSize, Fragment.fromArray(replacement))
+  preserveSelectionThroughRebuild(tr, { from: view.state.selection.from, to: view.state.selection.to }, current.pos + 1, next.pos + next.node.nodeSize - 1, pos => {
+    if (pos < tailStart) return pos
+    if (pos < tailStart + movedSize) return movedBase + (pos - tailStart)
+    return newNextStart + 2 + (pos - tailStart - movedSize)
   })
   tr.setMeta('pagination', true).setMeta('addToHistory', false)
   view.dispatch(tr)

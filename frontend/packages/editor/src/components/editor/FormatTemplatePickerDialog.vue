@@ -34,7 +34,7 @@ import { computed, ref, watch } from 'vue'
 import type { FormatTemplate, FormatStyleRules } from '../../api/modules/formatTemplate'
 import { buildInlineStyleMap, DEFAULT_FONT_FACES } from './shared/templateCssBuilder'
 import { formatNumber, numberingConfigFromRules } from '@zhishu/editor'
-import BaseEmptyState from '../base/BaseEmptyState.vue'
+import BaseEmptyState from '@zhishu/editor/ui/BaseEmptyState.vue'
 import TemplatePreviewCard from './TemplatePreviewCard.vue'
 
 const props = defineProps<{

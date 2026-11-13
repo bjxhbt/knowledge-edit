@@ -1,4 +1,4 @@
-import request from '../request'
+import { editorHttp } from '../client'
 
 export interface DocumentComment {
   id: string
@@ -14,19 +14,19 @@ export interface DocumentComment {
 }
 
 export function listComments(docId: string, reviewRequestId?: string) {
-  return request.get<DocumentComment[]>(`/documents/${docId}/comments`, {
+  return editorHttp().get<DocumentComment[]>(`/documents/${docId}/comments`, {
     params: reviewRequestId ? { review_request_id: reviewRequestId } : undefined,
   })
 }
 export function createComment(docId: string, data: { content: string; quote?: string }) {
-  return request.post<DocumentComment>(`/documents/${docId}/comments`, data)
+  return editorHttp().post<DocumentComment>(`/documents/${docId}/comments`, data)
 }
 export function replyComment(docId: string, commentId: string, content: string) {
-  return request.post<DocumentComment>(`/documents/${docId}/comments/${commentId}/replies`, { content })
+  return editorHttp().post<DocumentComment>(`/documents/${docId}/comments/${commentId}/replies`, { content })
 }
 export function updateCommentStatus(docId: string, commentId: string, status: 'open' | 'resolved') {
-  return request.patch<DocumentComment>(`/documents/${docId}/comments/${commentId}`, { status })
+  return editorHttp().patch<DocumentComment>(`/documents/${docId}/comments/${commentId}`, { status })
 }
 export function deleteComment(docId: string, commentId: string) {
-  return request.delete(`/documents/${docId}/comments/${commentId}`)
+  return editorHttp().delete(`/documents/${docId}/comments/${commentId}`)
 }

@@ -1,4 +1,4 @@
-import { fetchWithAuth } from '../request'
+import { editorFetch as fetchWithAuth } from '../client'
 
 export interface HistoryMessage {
   role: 'user' | 'assistant'

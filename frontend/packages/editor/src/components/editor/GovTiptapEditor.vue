@@ -171,14 +171,14 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { RefreshLeft, RefreshRight, Picture, Minus, Brush, Back, Right, Menu, Check as CheckIcon, Close as CloseIcon, Refresh, EditPen, FullScreen, Setting, Delete, Grid, Scissor, CopyDocument, DocumentCopy as ClipboardIcon } from '@element-plus/icons-vue'
 import { Bot, Ruler, WandSparkles, Eraser, Type } from 'lucide-vue-next'
 // AI 改写用 Lucide Bot、格式排版用 Lucide WandSparkles，与 EditorPage 右侧栏共用标准图标
-import request from '../../api/request'
-import { compressImageFile, formatFileSize, loadImageMeta } from '../../utils/imageCompress'
-import WatermarkOverlay from '../base/WatermarkOverlay.vue'
-import { useWatermark } from '../../composables/useWatermark'
+import { editorHttp } from '../../api/client'
+import { compressImageFile, formatFileSize, loadImageMeta } from '@zhishu/editor/utils/imageCompress'
+import WatermarkOverlay from '@zhishu/editor/ui/WatermarkOverlay.vue'
+import { useEditorWatermark } from '../../composables/editorRuntime'
 import PageChromeOverlay from './PageChromeOverlay.vue'
 import { computeHeadingNumbering, numberingClassSuffix, numberingConfigFromRules } from '@zhishu/editor'
 import { GovBlockFontStyle } from '../../extensions/blockFontStyle'
-import { extractH1Title } from '../../utils/titleExtract'
+import { extractH1Title } from '@zhishu/editor/utils/titleExtract'
 import AiRewritePopover from './shared/AiRewritePopover.vue'
 import { FindReplacePanel } from '@zhishu/editor'
 import { useFindReplaceTiptap } from './useFindReplaceTiptap'
@@ -240,12 +240,12 @@ import {
 } from './parts/ribbonKit'
 import EditorRibbon from './parts/EditorRibbon.vue'
 import { FONT_FAMILIES, FONT_SIZES, HEADINGS, HIGHLIGHT_COLOR_PRESETS, LINE_HEIGHTS, PT_TO_PX, TEXT_COLOR_PRESETS, getSelectionStyleElement as getSelectionStyleElementIn, normalizeFontFamilyForSelect, normalizeFontSizeForSelect, normalizeLineHeightForSelect } from '../../utils/fontEcho'
-import { useOutlineScrollSpy } from '../../composables/useOutlineScrollSpy'
-import { useUiZoom } from '../../composables/useUiZoom'
-import { useSelectionAiOverlay } from '../../composables/useSelectionAiOverlay'
+import { useOutlineScrollSpy } from '@zhishu/editor/composables/useOutlineScrollSpy'
+import { useUiZoom } from '@zhishu/editor/composables/useUiZoom'
+import { useSelectionAiOverlay } from '@zhishu/editor/composables/useSelectionAiOverlay'
 import { CELL_STYLE_ATTRS, GOV_ROW_ATTRS, GOV_TABLE_ATTRS, PAGINATION_CELL_ATTRS } from '../../extensions/table/govTableAttrs'
 import { forEachTableCell, readTableColumnWidthsPx, writeChainColwidths } from '../../extensions/table/tableGrid'
-import { useTableCommands } from '../../composables/useTableCommands'
+import { useTableCommands } from '@zhishu/editor/composables/useTableCommands'
 import TablePropsDialog from './parts/TablePropsDialog.vue'
 import TableGridPicker from './parts/TableGridPicker.vue'
 import FontDialog from './parts/FontDialog.vue'
@@ -673,7 +673,48 @@ const TableColwidthSync = Extension.create({
 const NoKeymapListItem = ListItem.extend({
   addKeyboardShortcuts() {
     return {
-      Enter: () => this.editor.commands.splitListItem(this.name),
+      // 回车状态机（WPS 语义，显式事务不依赖 splitListItem 的边界行为）：
+      // ① 非空条目末尾回车 → splitListItem 新建条目，光标锁下一行；
+      // ② 空条目回车 → 条目壳就地换成正文段落（唯一条目连壳换），行留在
+      //    原地、光标锁本行——这就是「退出列表」，显式构造而非默认 lift，
+      //    消除「没反应/直接变空行/条目忽有忽无」的分页边界不确定性；
+      // ③ 正文段落回车 → 默认拆段新建空行，光标锁下一行（不在此拦截）。
+      Enter: () => {
+        const { state } = this.editor
+        const { selection } = state
+        if (!selection.empty) return false
+        const { $from } = selection
+        if ($from.depth < 3) return false
+        const item = $from.node($from.depth - 1)
+        if (item.type.name !== this.name) return false
+        const list = $from.node($from.depth - 2)
+        if (list.type.name !== 'bulletList' && list.type.name !== 'orderedList') return false
+        // 非空条目：显式走 splitListItem 新建条目（此快捷键位已替换默认映射，
+        // return false 会落给 PM 默认拆段——在 li 内开第二段落，新行无标记）
+        if (item.childCount !== 1 || $from.parent.content.size > 0) {
+          return this.editor.commands.splitListItem(this.name)
+        }
+        // 空条目（唯一段落且无内容）：就地退出列表
+        if ($from.parent.content.size > 0) return false
+        const paraType = state.schema.nodes.paragraph
+        if (!paraType) return false
+        const tr = state.tr
+        if (list.childCount === 1) {
+          // 唯一条目：整个列表壳换成一个段落
+          const listStart = $from.before($from.depth - 2)
+          const listEnd = $from.after($from.depth - 2)
+          tr.replaceWith(listStart, listEnd, paraType.create())
+          tr.setSelection(TextSelection.create(tr.doc, listStart + 1))
+        } else {
+          // 非唯一条目：本条目壳换成段落，列表其余条目保持
+          const liStart = $from.before($from.depth - 1)
+          const liEnd = $from.after($from.depth - 1)
+          tr.replaceWith(liStart, liEnd, paraType.create())
+          tr.setSelection(TextSelection.create(tr.doc, liStart + 1))
+        }
+        this.editor.view.dispatch(tr)
+        return true
+      },
       Backspace: () => {
         const { state } = this.editor
         const { selection } = state
@@ -3304,7 +3345,7 @@ async function uploadImageFile(picked: File): Promise<string | null> {
   const formData = new FormData()
   formData.append('file', file)
   try {
-    const res = await request.post<{ url: string }>('/documents/upload-image', formData)
+    const res = await editorHttp().post<{ url: string }>('/documents/upload-image', formData)
     return res.data?.url || null
   } catch {
     ElMessage.error('图片上传失败')
@@ -5817,7 +5858,7 @@ function updateMarginCm(side: 'top' | 'right' | 'bottom' | 'left', cm: number | 
 }
 
 // 水印开关：系统默认水印（登录名+日期）的显示/隐藏，本地记忆
-const { watermarkVisible, setWatermarkVisible } = useWatermark()
+const { watermarkVisible, setWatermarkVisible } = useEditorWatermark()
 function onWatermarkCommand(command: string) {
   setWatermarkVisible(command !== 'hide')
 }

@@ -381,9 +381,9 @@ import type { FUniver } from '@univerjs/core/facade'
 import { BorderType, BorderStyleTypes } from '@univerjs/core'
 import { AlignCenter, AlignLeft, AlignRight, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd, AlignVerticalJustifyStart, ArrowDownWideNarrow, ArrowLeft, ArrowUpDown, ArrowUpNarrowWide, Bold, ChevronDown, ChevronLeft, ChevronRight, Columns3, Eraser, FileText, Filter, Grid2x2, Hash, Highlighter, Italic, Link, Lock, PaintBucket, PenLine, Redo2, Rows3, Save, Search, Split, Snowflake, Strikethrough, TableCellsMerge, Underline, Undo2, WrapText } from 'lucide-vue-next'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { popperZoomOptions } from '../../utils/popperZoom'
-import { HIGHLIGHT_COLOR_PRESETS, TEXT_COLOR_PRESETS } from '../../utils/fontEcho'
-import '../editor/ribbon-shared.css'
+import { popperZoomOptions } from '@zhishu/editor/utils/popperZoom'
+import { HIGHLIGHT_COLOR_PRESETS, TEXT_COLOR_PRESETS } from '@zhishu/editor/utils/fontEcho'
+import '@zhishu/editor/components/editor/ribbon-shared.css'
 
 const props = defineProps<{
   /** Univer Facade 实例：宿主在 createSheetUniver 后传入（shallowRef 传递，严禁深代理） */

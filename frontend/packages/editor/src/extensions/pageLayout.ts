@@ -1,4 +1,4 @@
-import { DEFAULT_MARGINS } from '@zhishu/editor'
+import { DEFAULT_MARGINS } from '../pageMargins'
 
 export type PageTextAlign = 'left' | 'center' | 'right'
 export type PageNumberPosition = 'header-center' | 'header-outside' | 'footer-center' | 'footer-outside'

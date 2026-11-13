@@ -11,7 +11,7 @@
 import { type Ref, type ComputedRef } from 'vue'
 import { ElMessage } from 'element-plus'
 import { updateDocument } from '../api/modules/document'
-import { ensurePageSection, clonePageLayout, createDefaultSectionGeometry, normalizePageLayout, type PageLayout, type PageSectionGeometry } from '../extensions/pageLayout'
+import { ensurePageSection, clonePageLayout, createDefaultSectionGeometry, normalizePageLayout, type PageLayout, type PageSectionGeometry } from '@zhishu/editor/extensions/pageLayout'
 import type { PageMargins } from '@zhishu/editor'
 
 export interface PageLayoutSyncDeps {

@@ -1,4 +1,4 @@
-import request, { fetchWithAuth } from '../request'
+import { editorHttp, editorFetch as fetchWithAuth } from '../client'
 
 export interface TemplateItem {
   code: string
@@ -9,11 +9,11 @@ export interface TemplateItem {
 }
 
 export function listTemplates(category?: string) {
-  return request.get<TemplateItem[]>('/templates/', { params: { category } })
+  return editorHttp().get<TemplateItem[]>('/templates/', { params: { category } })
 }
 
 export function getTemplate(code: string) {
-  return request.get<TemplateItem>(`/templates/${code}`)
+  return editorHttp().get<TemplateItem>(`/templates/${code}`)
 }
 
 export function generateStream(templateCode: string, attributes: Record<string, string>, options?: { length?: string; formality?: string; detail_level?: string; lock_titles?: boolean; custom_requirements?: string }) {

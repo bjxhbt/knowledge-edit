@@ -10,8 +10,8 @@ import { ElMessage } from 'element-plus'
 import { importDocx } from '../api/modules/document'
 import { getApiErrorMessage } from '../api/request'
 import { DEFAULT_MARGINS, type PageMargins } from '@zhishu/editor'
-import { normalizePageLayout, type PageLayout } from '../extensions/pageLayout'
-import type { FormatStyleRules } from '../api/modules/formatTemplate'
+import { normalizePageLayout, type PageLayout } from '@zhishu/editor/extensions/pageLayout'
+import type { FormatStyleRules } from '@zhishu/editor/api/modules/formatTemplate'
 import type { SaveStatus } from './useEditorPageSave'
 
 export interface EditorPageImportDeps {

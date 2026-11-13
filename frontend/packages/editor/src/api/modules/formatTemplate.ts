@@ -1,4 +1,4 @@
-import request from '../request'
+import { editorHttp } from '../client'
 import { FONT_FAMILY_STACKS, FONT_FAMILY_LABELS, FONT_SIZES } from '../../utils/fontEcho'
 
 // ── 类型定义（已下沉 @zhishu/editor 底座包，此处 re-export 保持既有 import 路径不变）──
@@ -113,57 +113,57 @@ export const SPACING_OPTIONS = [
 
 /** 管理端：获取全部模板列表 */
 export function listFormatTemplates() {
-  return request.get<FormatTemplate[]>('/format-templates')
+  return editorHttp().get<FormatTemplate[]>('/format-templates')
 }
 
 /** 编辑器用：获取所有激活模板（所有登录用户可用） */
 export function listActiveFormatTemplates() {
-  return request.get<FormatTemplate[]>('/format-templates/active')
+  return editorHttp().get<FormatTemplate[]>('/format-templates/active')
 }
 
 /** 管理端：获取单个模板 */
 export function getFormatTemplate(id: string) {
-  return request.get<FormatTemplate>(`/format-templates/${id}`)
+  return editorHttp().get<FormatTemplate>(`/format-templates/${id}`)
 }
 
 /** 管理端：创建模板 */
 export function createFormatTemplate(data: FormatTemplateCreate) {
-  return request.post<FormatTemplate>('/format-templates', data)
+  return editorHttp().post<FormatTemplate>('/format-templates', data)
 }
 
 /** 管理端：更新模板 */
 export function updateFormatTemplate(id: string, data: FormatTemplateUpdate) {
-  return request.put<FormatTemplate>(`/format-templates/${id}`, data)
+  return editorHttp().put<FormatTemplate>(`/format-templates/${id}`, data)
 }
 
 /** 管理端：删除模板 */
 export function deleteFormatTemplate(id: string) {
-  return request.delete(`/format-templates/${id}`)
+  return editorHttp().delete(`/format-templates/${id}`)
 }
 
 /** 管理端：重置系统模板 */
 export function resetFormatTemplate(id: string) {
-  return request.post<FormatTemplate>(`/format-templates/${id}/reset`)
+  return editorHttp().post<FormatTemplate>(`/format-templates/${id}/reset`)
 }
 
 // ── 用户自定义模板 API ──────────────────────────────────────────────────
 
 /** 用户：创建自定义模板 */
 export function createUserFormatTemplate(data: FormatTemplateCreate) {
-  return request.post<FormatTemplate>('/format-templates/user', data)
+  return editorHttp().post<FormatTemplate>('/format-templates/user', data)
 }
 
 /** 用户：获取自己的模板列表 */
 export function listMyFormatTemplates() {
-  return request.get<FormatTemplate[]>('/format-templates/my')
+  return editorHttp().get<FormatTemplate[]>('/format-templates/my')
 }
 
 /** 用户：更新自己的模板 */
 export function updateUserFormatTemplate(id: string, data: FormatTemplateUpdate) {
-  return request.put<FormatTemplate>(`/format-templates/user/${id}`, data)
+  return editorHttp().put<FormatTemplate>(`/format-templates/user/${id}`, data)
 }
 
 /** 用户：删除自己的模板 */
 export function deleteUserFormatTemplate(id: string) {
-  return request.delete(`/format-templates/user/${id}`)
+  return editorHttp().delete(`/format-templates/user/${id}`)
 }

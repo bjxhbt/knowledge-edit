@@ -22,11 +22,11 @@
 import { ref, computed, watch, nextTick, type Ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { getDocument, saveContent, updateDocument, createDocument } from '../api/modules/document'
-import { getTemplate } from '../api/modules/generation'
-import { listActiveFormatTemplates, normalizeFontSize, type FormatTemplate, type FormatStyleRules } from '../api/modules/formatTemplate'
-import { DOC_TYPE_OPTIONS } from '../utils/docTypes'
+import { getTemplate } from '@zhishu/editor/api/modules/generation'
+import { listActiveFormatTemplates, normalizeFontSize, type FormatTemplate, type FormatStyleRules } from '@zhishu/editor/api/modules/formatTemplate'
+import { DOC_TYPE_OPTIONS } from '@zhishu/editor/utils/docTypes'
 import { derivePropFieldsFromMetadata, sanitizePropFields } from '../utils/docProps'
-import { extractH1Title } from '../utils/titleExtract'
+import { extractH1Title } from '@zhishu/editor/utils/titleExtract'
 import { DEFAULT_MARGINS } from '@zhishu/editor'
 
 // ── 常量 ──────────────────────────────────────────────────────────

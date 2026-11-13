@@ -112,7 +112,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Plus, Upload, BookOpen } from 'lucide-vue-next'
-import BaseEmptyState from '../../components/base/BaseEmptyState.vue'
+import BaseEmptyState from '@zhishu/editor/ui/BaseEmptyState.vue'
 import BaseSection from '../../components/base/BaseSection.vue'
 import { listWords, createWord, updateWord, deleteWord, importWords, type WordItem, type WordlistType } from '../../api/modules/search'
 
@@ -201,7 +201,14 @@ function openEditDialog(row: WordItem) {
 
 /** 同义词组文本「A,B,C」→ 去空去重的词数组 */
 function parseSynonyms(text: string): string[] {
-  return [...new Set(text.split(/[,，]/).map((s) => s.trim()).filter(Boolean))]
+  return [
+    ...new Set(
+      text
+        .split(/[,，]/)
+        .map(s => s.trim())
+        .filter(Boolean),
+    ),
+  ]
 }
 
 async function handleSave() {

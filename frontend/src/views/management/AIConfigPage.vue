@@ -560,7 +560,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Cpu, Check } from '@element-plus/icons-vue'
 import { Timer, Settings2, TextSearch, BookOpenText, Combine } from 'lucide-vue-next'
-import BaseEmptyState from '../../components/base/BaseEmptyState.vue'
+import BaseEmptyState from '@zhishu/editor/ui/BaseEmptyState.vue'
 import BaseSection from '../../components/base/BaseSection.vue'
 import { isModuleEnabled } from '../../config/modules'
 import {

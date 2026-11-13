@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useWatermark } from '../../composables/useWatermark'
+import { useEditorWatermark } from '../composables/editorRuntime'
 
 const props = withDefaults(
   defineProps<{
@@ -32,7 +32,7 @@ const props = withDefaults(
   },
 )
 
-const { watermarkText, watermarkVisible } = useWatermark()
+const { watermarkText, watermarkVisible } = useEditorWatermark()
 const displayText = computed(() => props.text || watermarkText.value)
 
 function topFor(index: number) {

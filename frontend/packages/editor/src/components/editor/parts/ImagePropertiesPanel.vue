@@ -3,7 +3,7 @@
  *  草稿对象由宿主持有并以 drafts prop 共享（选中同步写草稿、面板编辑即时可见），
  *  面板只负责呈现与收集，动作经事件交回宿主写 PM；定位锚点由 anchorRect 注入。 */
 import { computed, toRef, ref, type CSSProperties } from 'vue'
-import { useUiZoom } from '../../../composables/useUiZoom'
+import { useUiZoom } from '@zhishu/editor/composables/useUiZoom'
 
 export interface ImagePanelDrafts {
   width: string

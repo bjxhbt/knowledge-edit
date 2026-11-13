@@ -1,10 +1,10 @@
 import { GOV_FONT_ASSETS } from './fontAssets'
 const { xiaoBiaoSong: fontXiaoBiaoSong, hei: fontHei, kai: fontKai, fangSong: fontFangSong } = GOV_FONT_ASSETS
 import { buildPrintCss } from '../components/editor/shared/templateCssBuilder'
-import { DEFAULT_NUMBERING, numberingConfigFromRules, numberingContentCss } from '@zhishu/editor'
-import { DEFAULT_MARGINS } from '@zhishu/editor'
+import { DEFAULT_NUMBERING, numberingConfigFromRules, numberingContentCss } from '../headingNumbering'
+import { DEFAULT_MARGINS } from '../pageMargins'
 import { PAGE_SIZE_PRESETS, resolvePaperDimensions } from '../extensions/pageLayout'
-import type { FormatStyleRules } from '../api/modules/formatTemplate'
+import type { FormatStyleRules } from '@zhishu/editor/api/modules/formatTemplate'
 
 const PRINT_FONTS = `
 @font-face { font-family: '长城小标宋体A'; src: url('${fontXiaoBiaoSong}') format('truetype'); font-weight: normal; font-style: normal; font-display: swap; }

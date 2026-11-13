@@ -304,12 +304,12 @@
 import { ref, watch, computed, getCurrentInstance } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Loading } from '@element-plus/icons-vue'
-import BaseEmptyState from '../base/BaseEmptyState.vue'
-import BaseLoading from '../base/BaseLoading.vue'
-import BaseInlineError from '../base/BaseInlineError.vue'
+import BaseEmptyState from '@zhishu/editor/ui/BaseEmptyState.vue'
+import BaseLoading from '@zhishu/editor/ui/BaseLoading.vue'
+import BaseInlineError from '@zhishu/editor/ui/BaseInlineError.vue'
 import { generateStream } from '../../api/modules/generation'
 import { listVersions, getVersion, restoreVersion, type VersionItem, type VersionDetail } from '../../api/modules/version'
-import { docTypeGroup, docTypeName, isGovDocType } from '../../utils/docTypes'
+import { docTypeGroup, docTypeName, isGovDocType } from '@zhishu/editor/utils/docTypes'
 
 interface PropField {
   name: string

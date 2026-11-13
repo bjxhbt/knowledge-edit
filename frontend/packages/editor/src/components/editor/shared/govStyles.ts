@@ -96,7 +96,7 @@ export const GBT9704_DEFAULT_RULES: FormatStyleRules = {
 }
 
 // 字体文件经 utils/fontAssets 单点导入（社区版覆盖层置空 URL，回退系统字体族）
-import { GOV_FONT_ASSETS } from '../../../utils/fontAssets'
+import { GOV_FONT_ASSETS } from '@zhishu/editor/utils/fontAssets'
 
 const { xiaoBiaoSong: fontXiaoBiaoSong, hei: fontHei, kai: fontKai, fangSong: fontFangSong } = GOV_FONT_ASSETS
 

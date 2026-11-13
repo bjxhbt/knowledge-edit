@@ -6,7 +6,7 @@
 import { computed, ref, watch } from 'vue'
 import { Search, Document, FolderOpened } from '@element-plus/icons-vue'
 import type { DocumentItem } from '../api/modules/document'
-import { docTypeName } from '../utils/docTypes'
+import { docTypeName } from '@zhishu/editor/utils/docTypes'
 
 const props = withDefaults(
   defineProps<{

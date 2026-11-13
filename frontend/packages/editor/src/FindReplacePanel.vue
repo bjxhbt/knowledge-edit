@@ -15,6 +15,13 @@
             <el-icon><ArrowDown /></el-icon>
           </el-button>
         </el-button-group>
+        <button class="fr-tool-btn fr-close-btn" title="关闭 (Esc)" @click="closePanel">
+          <el-icon><Close /></el-icon>
+        </button>
+      </div>
+
+      <!-- Row 2: Match options（匹配开关/范围/替换开关独立成行，输入行只留导航与关闭） -->
+      <div class="fr-row fr-options-row">
         <button class="fr-tool-btn" :class="{ active: caseSensitive }" title="区分大小写" @click="caseSensitive = !caseSensitive">Aa</button>
         <button class="fr-tool-btn" :class="{ active: wholeWord }" title="全字匹配" @click="toggleWholeWord">W</button>
         <button class="fr-tool-btn" :class="{ active: useRegex }" title="正则表达式（替换支持 $1 捕获组）" @click="toggleRegex">.*</button>
@@ -24,9 +31,6 @@
         </el-select>
         <button class="fr-tool-btn" :class="{ active: showReplace }" title="替换 (Ctrl+H)" @click="showReplace = !showReplace">
           <el-icon><ArrowRight /></el-icon>
-        </button>
-        <button class="fr-tool-btn fr-close-btn" title="关闭 (Esc)" @click="closePanel">
-          <el-icon><Close /></el-icon>
         </button>
       </div>
 

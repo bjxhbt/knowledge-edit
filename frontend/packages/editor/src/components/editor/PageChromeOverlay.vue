@@ -34,7 +34,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { createRafScheduler } from '../../composables/useRafScheduler'
+import { createRafScheduler } from '@zhishu/editor/composables/useRafScheduler'
 import { DEFAULT_SECTION_ID, chromeSlotHtml, escapeChromeText, getPageNumberValues, normalizePageLayout, resolvePageChromeSlots, sanitizeChromeHtml, writePageChromeContent, type PageChromeSlots, type PageLayout } from '../../extensions/pageLayout'
 
 interface ChromePage {

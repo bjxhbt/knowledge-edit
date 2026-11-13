@@ -1116,7 +1116,7 @@ import {
 import { BULLET_LIST_STYLES, ORDERED_LIST_STYLES, MARGIN_PRESETS, PAPER_SIZE_PRESETS, PAGE_BACKGROUND_COLORS, PAGE_NUMBER_FORMAT_OPTIONS, TABLE_SHADE_COLORS, TABLE_BORDER_WIDTHS, TABLE_BORDER_COLORS, TABLE_BORDER_PRESETS, IMAGE_BORDER_STYLES, IMAGE_BORDER_WIDTHS, IMAGE_BORDER_COLORS, cmFromMm } from './ribbonKit'
 import { FONT_FAMILIES, FONT_SIZES, HEADINGS, LINE_HEIGHTS, TEXT_COLOR_PRESETS, HIGHLIGHT_COLOR_PRESETS } from '../../../utils/fontEcho'
 import { FORMAT_PROFILE_LABEL, FORMAT_CATEGORY_LABEL } from '../formatCheck'
-import { createPopperZoomOptions } from '../../../utils/popperZoom'
+import { createPopperZoomOptions } from '@zhishu/editor/utils/popperZoom'
 import ColorPanel from './ColorPanel.vue'
 import TableGridPicker from './TableGridPicker.vue'
 import SymbolPalette from './SymbolPalette.vue'

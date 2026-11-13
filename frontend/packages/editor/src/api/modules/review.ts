@@ -1,4 +1,4 @@
-import request from '../request'
+import { editorHttp } from '../client'
 
 // 送审单：送审批阅流程的状态唯一事实源（pending/submitted 为活跃态）
 export type ReviewStatus = 'pending' | 'submitted' | 'done' | 'cancelled'
@@ -42,25 +42,25 @@ export function sendReview(
     content_html?: string
   },
 ) {
-  return request.post<ReviewRequestOut>(`/documents/${docId}/review-requests`, data)
+  return editorHttp().post<ReviewRequestOut>(`/documents/${docId}/review-requests`, data)
 }
 
 /** 当前活跃送审单（pending/submitted），无则 null */
 export function getActiveReview(docId: string) {
-  return request.get<ReviewRequestOut | null>(`/documents/${docId}/review-requests/active`)
+  return editorHttp().get<ReviewRequestOut | null>(`/documents/${docId}/review-requests/active`)
 }
 
 /** 作者撤回送审（仅 pending） */
 export function cancelReview(docId: string, reviewId: string) {
-  return request.post<ReviewRequestOut>(`/documents/${docId}/review-requests/${reviewId}/cancel`)
+  return editorHttp().post<ReviewRequestOut>(`/documents/${docId}/review-requests/${reviewId}/cancel`)
 }
 
 /** 批阅人提交批阅；content_html 与基线相同或缺省视为「已阅无修订」 */
 export function submitReview(docId: string, reviewId: string, data: { content_html?: string } = {}) {
-  return request.post<ReviewRequestOut>(`/documents/${docId}/review-requests/${reviewId}/submit`, data)
+  return editorHttp().post<ReviewRequestOut>(`/documents/${docId}/review-requests/${reviewId}/submit`, data)
 }
 
 /** 待我批阅列表（跨文档，pending 且我是批阅人） */
 export function myPendingReviews() {
-  return request.get<PendingReviewOut[]>('/reviews/my-pending')
+  return editorHttp().get<PendingReviewOut[]>('/reviews/my-pending')
 }

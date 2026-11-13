@@ -12,7 +12,7 @@ import { ElMessage } from 'element-plus'
 import { saveContent, updateDocument } from '../api/modules/document'
 import { finalizeDoc } from '../api/modules/docassist'
 import { getApiErrorMessage } from '../api/request'
-import { extractH1Title } from '../utils/titleExtract'
+import { extractH1Title } from '@zhishu/editor/utils/titleExtract'
 import { useDocPrintExport } from './useDocPrintExport'
 import type { PageMargins } from '@zhishu/editor'
 

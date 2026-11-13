@@ -1,4 +1,4 @@
-import request from '../request'
+import { editorHttp } from '../client'
 
 export interface VersionItem {
   id: string
@@ -44,19 +44,19 @@ export interface DiffStats {
 }
 
 export function listVersions(docId: string) {
-  return request.get<VersionItem[]>(`/documents/${docId}/versions`)
+  return editorHttp().get<VersionItem[]>(`/documents/${docId}/versions`)
 }
 
 export function getVersion(docId: string, versionNumber: number) {
-  return request.get<VersionDetail>(`/documents/${docId}/versions/${versionNumber}`)
+  return editorHttp().get<VersionDetail>(`/documents/${docId}/versions/${versionNumber}`)
 }
 
 export function restoreVersion(docId: string, versionNumber: number) {
-  return request.post(`/documents/${docId}/versions/restore/${versionNumber}`)
+  return editorHttp().post(`/documents/${docId}/versions/restore/${versionNumber}`)
 }
 
 export function compareVersions(docId: string, versionA: number, versionB: number) {
-  return request.post<VersionDiffResult>(`/documents/${docId}/versions/compare`, {
+  return editorHttp().post<VersionDiffResult>(`/documents/${docId}/versions/compare`, {
     version_a: versionA,
     version_b: versionB,
   })
@@ -64,15 +64,15 @@ export function compareVersions(docId: string, versionA: number, versionB: numbe
 
 export function acceptLatestTrackVersion(docId: string) {
   // version_number 为 null 表示「已阅无修订」直接闭环，未生成新版本
-  return request.post<{ ok: boolean; content_html: string; version_number: number | null }>(`/documents/${docId}/track/accept`)
+  return editorHttp().post<{ ok: boolean; content_html: string; version_number: number | null }>(`/documents/${docId}/track/accept`)
 }
 
 export function rejectLatestTrackVersion(docId: string) {
-  return request.post<{ ok: boolean; content_html: string; version_number: number | null }>(`/documents/${docId}/track/reject`)
+  return editorHttp().post<{ ok: boolean; content_html: string; version_number: number | null }>(`/documents/${docId}/track/reject`)
 }
 
 export function resolveTrackItem(docId: string, contentHtml: string, action: 'accept' | 'reject', changeId?: string) {
-  return request.post<{ ok: boolean; completed: boolean; content_html: string; version_number: number | null }>(`/documents/${docId}/track/resolve-item`, {
+  return editorHttp().post<{ ok: boolean; completed: boolean; content_html: string; version_number: number | null }>(`/documents/${docId}/track/resolve-item`, {
     content_html: contentHtml,
     action,
     ...(changeId ? { change_id: changeId } : {}),

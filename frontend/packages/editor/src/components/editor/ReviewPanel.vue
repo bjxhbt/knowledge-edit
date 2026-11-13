@@ -142,7 +142,7 @@
     </el-dialog>
 
     <!-- 批阅人选人器：与协同编辑选协作人同一交互（SSO 部门树 / 本地搜索），单选 -->
-    <CollaboratorSelector v-if="docId" v-model="pickerVisible" :doc-id="docId" pick-mode @pick="handlePicked" />
+    <component :is="CollaboratorSelector" v-if="docId && CollaboratorSelector" v-model="pickerVisible" :doc-id="docId" pick-mode @pick="handlePicked" />
   </aside>
 </template>
 
@@ -150,8 +150,8 @@
 import { computed, ref } from 'vue'
 import type { DocumentComment } from '../../api/modules/comment'
 import type { PickedReviewer, ReviewRequestOut, ReviewStatus } from '../../api/modules/review'
-import CollaboratorSelector from '../collab/CollaboratorSelector.vue'
-import { useUserStore } from '../../stores/user'
+
+import { editorCurrentUser, editorComponent } from '../../composables/editorRuntime'
 import { formatRelativeTime } from '../../utils/date'
 
 const props = defineProps<{
@@ -185,8 +185,9 @@ const emit = defineEmits<{
 }>()
 
 // ── 批注展示 ──
-const userStore = useUserStore()
+const userStore = { get user() { return editorCurrentUser() } }
 const currentUserId = computed(() => userStore.user?.id)
+const CollaboratorSelector = editorComponent('CollaboratorSelector')
 // 默认隐藏已解决的批注，可勾选显示
 const showResolved = ref(false)
 const resolvedCount = computed(() => props.comments.filter(c => c.status === 'resolved').length)

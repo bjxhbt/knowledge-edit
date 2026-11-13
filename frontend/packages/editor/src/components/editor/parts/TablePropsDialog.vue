@@ -9,7 +9,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Aim } from '@element-plus/icons-vue'
 import { collectLogicalTables, findLogicalTableAt, type LogicalTableEntry } from '../../../extensions/table/tableInventory'
 import { readTableColumnWidthsPx, writeChainColwidths } from '../../../extensions/table/tableGrid'
-import { useTableCommands } from '../../../composables/useTableCommands'
+import { useTableCommands } from '@zhishu/editor/composables/useTableCommands'
 
 // 编辑器内部 px（96dpi），面板按公文习惯用厘米：1cm = 37.795px
 const PX_PER_CM = 37.795

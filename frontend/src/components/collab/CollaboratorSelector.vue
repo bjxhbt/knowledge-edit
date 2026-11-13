@@ -147,7 +147,7 @@ import { ElMessage } from 'element-plus'
 import { Search, CircleCheckFilled } from '@element-plus/icons-vue'
 import { searchUsers, addCollaborators, getCollaborators, removeCollaborator, updateCollaboratorPermission, type UserSearchResult, type CollaboratorInfo } from '../../api/modules/document'
 import { getOrgTree, getOrgUsers, addCollaboratorsFromPlatform, type OrgNode, type PlatformUser } from '../../api/modules/collab'
-import type { PickedReviewer } from '../../api/modules/review'
+import type { PickedReviewer } from '@zhishu/editor/api/modules/review'
 import { useUserStore } from '../../stores/user'
 
 const props = defineProps<{

@@ -39,6 +39,7 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: {
         '@zhishu/editor': fileURLToPath(new URL('./packages/editor/src', import.meta.url)),
+        '@zhishu/sheet': fileURLToPath(new URL('./packages/sheet/src', import.meta.url)),
       },
     },
     define: {

@@ -71,7 +71,7 @@
 import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import type { FUniver } from '@univerjs/core/facade'
-import { getCollaborators } from '../../api/modules/document'
+import { getCollaborators } from '../../api/collaborators'
 
 const props = defineProps<{
   modelValue: boolean

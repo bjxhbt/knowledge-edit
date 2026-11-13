@@ -14,7 +14,9 @@
     "paths": {
       "@/*": ["./src/*"],
       "@zhishu/editor": ["./packages/editor/src/index.ts"],
-      "@zhishu/editor/*": ["./packages/editor/src/*"]
+      "@zhishu/editor/*": ["./packages/editor/src/*"],
+      "@zhishu/sheet": ["./packages/sheet/src/index.ts"],
+      "@zhishu/sheet/*": ["./packages/sheet/src/*"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "src/**/*.d.ts", "packages/**/*.ts", "packages/**/*.vue", "packages/**/*.d.ts"]

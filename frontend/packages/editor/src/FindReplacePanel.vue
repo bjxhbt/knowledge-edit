@@ -29,9 +29,7 @@
           <el-option label="整篇" value="all" />
           <el-option label="选区" value="selection" />
         </el-select>
-        <button class="fr-tool-btn" :class="{ active: showReplace }" title="替换 (Ctrl+H)" @click="showReplace = !showReplace">
-          <el-icon><ArrowRight /></el-icon>
-        </button>
+        <button class="fr-tool-btn fr-text-btn" :class="{ active: showReplace }" title="替换 (Ctrl+H)" @click="showReplace = !showReplace">替换</button>
       </div>
 
       <!-- Row 2: Replace (expandable) -->
@@ -46,7 +44,7 @@
 
 <script setup lang="ts">
 import { ref, watch, nextTick } from 'vue'
-import { ArrowUp, ArrowDown, ArrowRight, Close } from '@element-plus/icons-vue'
+import { ArrowUp, ArrowDown, Close } from '@element-plus/icons-vue'
 
 const props = defineProps<{
   isActive: boolean
@@ -240,6 +238,11 @@ export default { name: 'FindReplacePanel' }
   font-size: 12px;
   min-height: 24px;
   padding: 0 6px;
+}
+
+.fr-text-btn {
+  width: auto;
+  padding: 0 8px;
 }
 
 .fr-close-btn {

@@ -6195,9 +6195,14 @@ function getNumberedHtml() {
   })
   return container.innerHTML
 }
-// stub：后续轮重写 useFindReplace（Slate→ProseMirror）
 function toggleFindReplace() {
-  fr.toggle()
+  // Ctrl+H 语义：面板未开 → 带替换行打开；已开 → 切换替换行显隐
+  if (!fr.isActive.value) {
+    fr.showReplace.value = true
+    fr.toggle()
+  } else {
+    fr.showReplace.value = !fr.showReplace.value
+  }
 }
 /** Ctrl+F：复用同一面板仅显示查找行（WPS 同构；再按在替换态时切回查找态） */
 function openFindOnly() {

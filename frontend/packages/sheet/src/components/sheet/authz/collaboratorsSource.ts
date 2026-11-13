@@ -3,7 +3,7 @@
  * Univer 面板自身也会按 currentUser 过滤，这里双保险）。
  * 失败由 SystemAuthzIoService.listCollaborators 捕获（返回空 + console.warn），本函数只做纯转换。
  */
-import { getCollaborators } from '../../../api/modules/document'
+import { getCollaborators } from '../../../api/collaborators'
 
 export function createCollaboratorsSource(docId: string, getOwnerUserId: () => string): () => Promise<{ userID: string; name: string }[]> {
   return async () => {

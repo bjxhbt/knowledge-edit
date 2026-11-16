@@ -13,6 +13,8 @@ export interface ShellCustomization {
   home?: string
   /** 隐藏的侧边菜单项（路由 path 清单，如定制版隐藏「查重检测」） */
   hideMenus?: string[]
+  /** 企业能力菜单（协同/问答/检索/查重）显示「企业版 Beta」标；缺省回退品牌缺省（default 品牌即体验/社区形态） */
+  menuBetaBadges?: boolean
 }
 
 const REGISTRY: Record<string, ShellCustomization> = {}

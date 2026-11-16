@@ -252,9 +252,10 @@ const brandMarkSrc = brandLogoSrc(brand)
 const hiddenMenuPaths = new Set(resolveCustomization().hideMenus ?? [])
 const menuVisible = (path: string) => !hiddenMenuPaths.has(path)
 
-// 企业能力菜单（协同/知识库组）的「企业版 Beta」标：仅默认品牌（体验版/社区版）显示，
-// kjb/xtjs 生产租户不挂营销标
-const showEnterpriseBeta = getInitialBrand().id === 'default'
+// 企业能力菜单（协同/知识库组）的「企业版 Beta」标：定制层 menuBetaBadges 显式
+// 声明优先（体验版，customizations/editions.ts），未声明回退品牌缺省
+// （default 品牌即体验/社区形态）；kjb/xtjs 生产租户不挂营销标
+const showEnterpriseBeta = resolveCustomization().menuBetaBadges ?? getInitialBrand().id === 'default'
 import { getExitTarget } from '../config/exit'
 import { isModuleEnabled } from '../config/modules'
 import { useUserStore } from '../stores/user'

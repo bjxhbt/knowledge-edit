@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
   if (appName && !existsSync(appEntry)) {
     throw new Error(`apps/${appName}/index.html 不存在——按 apps/README.md 建壳后再构建`)
   }
-  // SSE 代理调优：忽略后端未启动时的连接错误 + 流式响应不缓冲（/api 与 /aiga/api 共用）
+  // SSE 代理调优：忽略后端未启动时的连接错误 + 流式响应不缓冲
   const tuneSseProxy = (proxy: any) => {
     proxy.on('error', (err: any) => {
       if (err.code === 'ECONNREFUSED') return

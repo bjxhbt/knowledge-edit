@@ -41,8 +41,8 @@ OFD（GB/T 33190 政务版式）导出。
 
 ```bash
 # 1. 获取代码并配置后端环境
-git clone https://github.com/bjxhbt/xh-knowledge-hub.git
-cd xh-knowledge-hub
+git clone https://github.com/bjxhbt/knowledge-edit.git
+cd knowledge-edit
 cp backend/.env.example backend/.env
 #   编辑 backend/.env：把 JWT_SECRET 换成强随机串（必须，占位值会被启动预检拦截）
 #   数据库口令不在此文件改：compose 会覆盖 .env 同名项，请到 docker/docker-compose.community.yml

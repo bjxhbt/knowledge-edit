@@ -7,15 +7,15 @@
 import { edition } from './edition'
 import axios from 'axios'
 
-// SSO 开放环境白名单：仅新1(production)——部署环境自动跳单点登录。
+// SSO 按版本定义表启用（editions.sso）——相应部署环境自动跳单点登录。
 // 本地(development)/测试(test)不开 SSO，走本地登录页，便于用本地账号登录开发联调；
-// 新2(production2/development2)走协同办公 cos 路径（见 config/cos.ts），与本开关互斥。
+// 协同部署走 COS 路径（见 config/cos.ts），与本开关互斥。
 /** 当前环境是否开放 SSO（editions 表，配置全在后端） */
 export const ssoEnabled = edition.sso
 
 // 登录页「单点登录」入口按钮的显示环境：部署(production) + 本地(development)。
 // 与 ssoEnabled（未登录时自动跳 SSO，仅 production）区分——本地不自动跳、但保留手动入口，
-// 方便本地用账号密码登录联调，也能手测新1单点流程。
+// 方便本地用账号密码登录联调，也能手测单点流程。
 /** 登录页是否显示「单点登录」入口按钮 */
 export const ssoEntryEnabled = edition.ssoEntry
 
@@ -37,7 +37,7 @@ export function getSsoRedirectUri(): string {
 }
 
 /**
- * 从后端获取主平台授权 URL（client_id 等配置只在后端）。
+ * 从后端获取 SSO 授权 URL（client_id 等配置只在后端）。
  * 用裸 axios 避免与 request 拦截器循环依赖；axios 自带参数序列化，不依赖 URLSearchParams。
  */
 async function fetchSsoAuthUrl(): Promise<string> {

@@ -1,8 +1,8 @@
 /**
- * xhbt1 认证中心（OAuth2 授权码模式）配置 —— 授权地址获取 + 回调地址
+ * IAM OAuth2（授权码模式）配置 —— 授权地址获取 + 回调地址
  *
  * client_id / redirect_uri 配置只在后端（AUTH_CENTER_BASE / OAUTH2_* 环境变量），
- * 前端只按模式白名单启用；与 config/sso.ts（新1）、config/cos.ts（新2）互斥。
+ * 按版本定义表启用（editions.iam）；与 SSO/COS 登录互斥。
  */
 import { edition } from './edition'
 import axios from 'axios'

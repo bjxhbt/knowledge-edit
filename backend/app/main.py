@@ -442,7 +442,9 @@ async def lifespan(app: FastAPI):
     import app.models.department  # noqa: F401  # 部门 + 用户部门关联（FK 依赖 tenants/users）
     if module_enabled("iam"):
         import app.models.iam_department  # noqa: F401  # IAM 部门影子表（随 iam 模块裁除）
-    import app.models.collab_yjs_update  # noqa: F401  # Yjs 增量日志（协同 realtime 回放）
+    # Yjs 增量日志模型随 collab 模块注册（社区版裁除该文件，导入须在守卫内）
+    if module_enabled("collab"):
+        import app.models.collab_yjs_update  # noqa: F401
     import app.models.document_block_permission  # noqa: F401  # 段落级写权限（owner 手动授权）
     import app.models.api_caller  # noqa: F401  # 开放 API 调用方（FK 依赖 tenants/users）
     import app.models.trial_usage  # noqa: F401  # 体验版用量计数（TRIAL_MODE 演示部署）

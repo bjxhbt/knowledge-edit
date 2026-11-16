@@ -13,7 +13,7 @@ export function saveBackToOriginal(docId: string, contentHtml: string) {
   return request.post('/collab/' + docId + '/save-back', { content_html: contentHtml })
 }
 
-/** 定稿回传（文档中台协同副本 + 创建人）：副本回写原文档后强制回传一次中台 */
+/** 定稿回传（协同副本 + 创建人）：副本回写原文档后强制回传 */
 export function finalizeCollab(docId: string) {
   return request.post<{ ok: boolean; callback: { ok: boolean; status_code: number | null; error: string | null } }>('/collab/' + docId + '/finalize')
 }
@@ -96,9 +96,9 @@ export function createCollabDocument(title: string, docType: 'word' | 'excel') {
   return request.post<DocumentItem>(`/collab/documents`, { title, doc_type: docType })
 }
 
-// ---- 主平台协作人选择（仅 SSO 用户；本地用户走 documents 的本地搜索）----
+// ---- 上游平台协作人选择（仅 SSO 用户；本地用户走 documents 的本地搜索）----
 
-/** 主平台部门树节点（getOrgSimple 返回的根节点，org 嵌套子部门） */
+/** 上游平台部门树节点（getOrgSimple 返回的根节点，org 嵌套子部门） */
 export interface OrgNode {
   orgNo: string
   orgName: string
@@ -107,7 +107,7 @@ export interface OrgNode {
   pno: string
 }
 
-/** 主平台部门下用户（getUser 返回）。userNo=稳定标识, username=账号, nickname=姓名 */
+/** 上游平台部门下用户（getUser 返回）。userNo=稳定标识, username=账号, nickname=姓名 */
 export interface PlatformUser {
   userNo: string
   username: string | null
@@ -125,7 +125,7 @@ export function getOrgUsers(orgNo: string) {
   return request.get<PlatformUser[]>('/collab/org/users', { params: { orgNo } })
 }
 
-/** 从主平台选协作人：后端按 userNo 自动建档并写入协作关系 */
+/** 从上游平台选协作人：后端按 userNo 自动建档并写入协作关系 */
 export function addCollaboratorsFromPlatform(docId: string, users: { userNo: string; username: string | null; nickname: string | null }[], permission: 'view' | 'edit' = 'edit') {
   return request.post<{ ok: boolean; added: number }>('/collab/' + docId + '/collaborators', { users, permission })
 }

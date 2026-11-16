@@ -19,23 +19,23 @@
           <div class="menu-group-label">核心功能</div>
         </template>
 
-        <el-menu-item v-if="isModuleEnabled('editor') && userStore.hasPermission('doc:edit')" index="/editor" data-route="/editor">
+        <el-menu-item v-if="menuVisible('/editor') && isModuleEnabled('editor') && userStore.hasPermission('doc:edit')" index="/editor" data-route="/editor">
           <el-icon><PenLine /></el-icon>
           <template #title>文档写作</template>
         </el-menu-item>
-        <el-menu-item v-if="isModuleEnabled('collab') && userStore.hasPermission('collab:use')" index="/collab" data-route="/collab">
+        <el-menu-item v-if="menuVisible('/collab') && isModuleEnabled('collab') && userStore.hasPermission('collab:use')" index="/collab" data-route="/collab">
           <el-icon><Users /></el-icon>
           <template #title>协同编辑<span v-if="showEnterpriseBeta" class="menu-beta-badge">企业版 Beta</span></template>
         </el-menu-item>
-        <el-menu-item v-if="isModuleEnabled('ai') && userStore.hasPermission('generation:use')" index="/generation" data-route="/generation">
+        <el-menu-item v-if="menuVisible('/generation') && isModuleEnabled('ai') && userStore.hasPermission('generation:use')" index="/generation" data-route="/generation">
           <el-icon><Sparkles /></el-icon>
           <template #title>AI 写作</template>
         </el-menu-item>
-        <el-menu-item v-if="isModuleEnabled('knowledge') && userStore.hasPermission('knowledge:use')" index="/knowledge" data-route="/knowledge">
+        <el-menu-item v-if="menuVisible('/knowledge') && isModuleEnabled('knowledge') && userStore.hasPermission('knowledge:use')" index="/knowledge" data-route="/knowledge">
           <el-icon><MessageCircle /></el-icon>
           <template #title>问答助手<span v-if="showEnterpriseBeta" class="menu-beta-badge">企业版 Beta</span></template>
         </el-menu-item>
-        <el-menu-item v-if="canShowSearch" index="/search" data-route="/search">
+        <el-menu-item v-if="menuVisible('/search') && canShowSearch" index="/search" data-route="/search">
           <el-icon><Search /></el-icon>
           <template #title>文件库检索<span v-if="showEnterpriseBeta" class="menu-beta-badge">企业版 Beta</span></template>
         </el-menu-item>
@@ -45,15 +45,15 @@
           <div class="menu-group-label">文档审查</div>
         </template>
 
-        <el-menu-item v-if="isModuleEnabled('ai') && userStore.hasPermission('proofread:use')" index="/proofread" data-route="/proofread">
+        <el-menu-item v-if="menuVisible('/proofread') && isModuleEnabled('ai') && userStore.hasPermission('proofread:use')" index="/proofread" data-route="/proofread">
           <el-icon><SpellCheck /></el-icon>
           <template #title>文档校对</template>
         </el-menu-item>
-        <el-menu-item v-if="isModuleEnabled('editor') && userStore.hasPermission('compare:use')" index="/compare" data-route="/compare">
+        <el-menu-item v-if="menuVisible('/compare') && isModuleEnabled('editor') && userStore.hasPermission('compare:use')" index="/compare" data-route="/compare">
           <el-icon><FileDiff /></el-icon>
           <template #title>文档比对</template>
         </el-menu-item>
-        <el-menu-item v-if="isModuleEnabled('knowledge') && userStore.hasPermission('plagiarism:use')" index="/plagiarism" data-route="/plagiarism">
+        <el-menu-item v-if="menuVisible('/plagiarism') && isModuleEnabled('knowledge') && userStore.hasPermission('plagiarism:use')" index="/plagiarism" data-route="/plagiarism">
           <el-icon><FileSearch /></el-icon>
           <template #title>查重检测<span v-if="showEnterpriseBeta" class="menu-beta-badge">企业版 Beta</span></template>
         </el-menu-item>
@@ -62,43 +62,43 @@
           <div v-if="!isCollapsed" class="menu-divider" />
           <div v-if="!isCollapsed" class="menu-group-label">系统管理</div>
 
-          <el-menu-item v-if="userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage']) || isTrialUser" :disabled="isTrialUser && !userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage'])" index="/settings" data-route="/settings">
+          <el-menu-item v-if="menuVisible('/settings') && (userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage']) || isTrialUser)" :disabled="isTrialUser && !userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage'])" index="/settings" data-route="/settings">
             <el-icon><Settings /></el-icon>
             <template #title>系统设置</template><span v-if="isTrialUser && !userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage'])" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="userStore.hasPermission('log:view') || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('log:view')" index="/log-management" data-route="/log-management">
+          <el-menu-item v-if="menuVisible('/log-management') && (userStore.hasPermission('log:view') || isTrialUser)" :disabled="isTrialUser && !userStore.hasPermission('log:view')" index="/log-management" data-route="/log-management">
             <el-icon><ScrollText /></el-icon>
             <template #title>日志管理</template><span v-if="isTrialUser && !userStore.hasPermission('log:view')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="userStore.hasPermission('ai:config') || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('ai:config')" index="/ai-config" data-route="/ai-config">
+          <el-menu-item v-if="menuVisible('/ai-config') && (userStore.hasPermission('ai:config') || isTrialUser)" :disabled="isTrialUser && !userStore.hasPermission('ai:config')" index="/ai-config" data-route="/ai-config">
             <el-icon><Cpu /></el-icon>
             <template #title>AI 配置</template><span v-if="isTrialUser && !userStore.hasPermission('ai:config')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="canShowSearchDebug || isTrialUser" :disabled="isTrialUser && !canShowSearchDebug" index="/search-debug" data-route="/search-debug">
+          <el-menu-item v-if="menuVisible('/search-debug') && (canShowSearchDebug || isTrialUser)" :disabled="isTrialUser && !canShowSearchDebug" index="/search-debug" data-route="/search-debug">
             <el-icon><FlaskConical /></el-icon>
             <template #title>检索调试</template><span v-if="isTrialUser && !canShowSearchDebug" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="(isModuleEnabled('openapi') && userStore.hasPermission('openapi:manage')) || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('openapi:manage')" index="/openapi-manage" data-route="/openapi-manage">
+          <el-menu-item v-if="menuVisible('/openapi-manage') && ((isModuleEnabled('openapi') && userStore.hasPermission('openapi:manage')) || isTrialUser)" :disabled="isTrialUser && !userStore.hasPermission('openapi:manage')" index="/openapi-manage" data-route="/openapi-manage">
             <el-icon><Webhook /></el-icon>
             <template #title>API 接口管理</template><span v-if="isTrialUser && !userStore.hasPermission('openapi:manage')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="(isModuleEnabled('ai') && userStore.hasPermission('prompt:manage')) || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('prompt:manage')" index="/prompt-templates" data-route="/prompt-templates">
+          <el-menu-item v-if="menuVisible('/prompt-templates') && ((isModuleEnabled('ai') && userStore.hasPermission('prompt:manage')) || isTrialUser)" :disabled="isTrialUser && !userStore.hasPermission('prompt:manage')" index="/prompt-templates" data-route="/prompt-templates">
             <el-icon><Terminal /></el-icon>
             <template #title>提示词管理</template><span v-if="isTrialUser && !userStore.hasPermission('prompt:manage')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="canShowSearchTerms || isTrialUser" :disabled="isTrialUser && !canShowSearchTerms" index="/search-terms" data-route="/search-terms">
+          <el-menu-item v-if="menuVisible('/search-terms') && (canShowSearchTerms || isTrialUser)" :disabled="isTrialUser && !canShowSearchTerms" index="/search-terms" data-route="/search-terms">
             <el-icon><TextSearch /></el-icon>
             <template #title>检索词管理</template><span v-if="isTrialUser && !canShowSearchTerms" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="canShowKnowledgeBaseMenu || isTrialUser" :disabled="isTrialUser && !canShowKnowledgeBaseMenu" index="/knowledge-base" data-route="/knowledge-base">
+          <el-menu-item v-if="menuVisible('/knowledge-base') && (canShowKnowledgeBaseMenu || isTrialUser)" :disabled="isTrialUser && !canShowKnowledgeBaseMenu" index="/knowledge-base" data-route="/knowledge-base">
             <el-icon><FolderOpen /></el-icon>
             <template #title>知识库</template><span v-if="isTrialUser && !canShowKnowledgeBaseMenu" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="(isModuleEnabled('knowledge') && userStore.hasPermission('classification:manage')) || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('classification:manage')" index="/classification-dict" data-route="/classification-dict">
+          <el-menu-item v-if="menuVisible('/classification-dict') && ((isModuleEnabled('knowledge') && userStore.hasPermission('classification:manage')) || isTrialUser)" :disabled="isTrialUser && !userStore.hasPermission('classification:manage')" index="/classification-dict" data-route="/classification-dict">
             <el-icon><BookA /></el-icon>
             <template #title>知识库字典管理</template><span v-if="isTrialUser && !userStore.hasPermission('classification:manage')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
-          <el-menu-item v-if="(isModuleEnabled('editor') && userStore.hasPermission('format_template:manage')) || isTrialUser" :disabled="isTrialUser && !userStore.hasPermission('format_template:manage')" index="/format-templates" data-route="/format-templates">
+          <el-menu-item v-if="menuVisible('/format-templates') && ((isModuleEnabled('editor') && userStore.hasPermission('format_template:manage')) || isTrialUser)" :disabled="isTrialUser && !userStore.hasPermission('format_template:manage')" index="/format-templates" data-route="/format-templates">
             <el-icon><LayoutTemplate /></el-icon>
             <template #title>排版模板管理</template><span v-if="isTrialUser && !userStore.hasPermission('format_template:manage')" class="menu-lock-badge">企业版</span>
           </el-menu-item>
@@ -241,10 +241,16 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { House, PenLine, Users, Sparkles, MessageCircle, Search, SpellCheck, FileDiff, FileSearch, Settings, ScrollText, Cpu, Webhook, Terminal, TextSearch, FlaskConical, FolderOpen, BookA, LayoutTemplate, ChevronsLeft, ChevronsRight, RefreshCw, Paintbrush, Check, CircleUserRound, ChevronDown, Lock, LogOut, Eye } from 'lucide-vue-next'
 import { FOOTER_KJB, FOOTER_XTJS } from '../config/app'
 import { getInitialBrand, brandLogoSrc } from '../config/branding'
+import { resolveCustomization } from '../customizations/registry'
 
 // 侧边栏统一品牌标（与 favicon/登录/注册页同源），按部署前缀取 public 产物
 const brand = getInitialBrand()
 const brandMarkSrc = brandLogoSrc(brand)
+
+// 定制层 hideMenus：版本级隐藏菜单项（customizations/editions.ts 声明）；空集=全显。
+// 只影响入口可见性，不动路由与权限——直链访问仍按守卫规则放行
+const hiddenMenuPaths = new Set(resolveCustomization().hideMenus ?? [])
+const menuVisible = (path: string) => !hiddenMenuPaths.has(path)
 
 // 企业能力菜单（协同/知识库组）的「企业版 Beta」标：仅默认品牌（体验版/社区版）显示，
 // kjb/xtjs 生产租户不挂营销标
@@ -369,11 +375,16 @@ const canShowSearchTerms = computed(() => isModuleEnabled('knowledge') && canSho
 const canShowSearchDebug = computed(() => isModuleEnabled('knowledge') && userStore.hasPermission('ai:config'))
 const canShowKnowledgeAdminGroup = computed(() => canShowKnowledgeBaseMenu.value || canShowSearchTerms.value)
 // 核心功能分组：模块开关 + 权限双重条件
-const showCoreGroup = computed(() => !isCollapsed.value && ((isModuleEnabled('editor') && userStore.hasPermission('doc:edit')) || (isModuleEnabled('ai') && userStore.hasPermission('generation:use')) || (isModuleEnabled('collab') && userStore.hasPermission('collab:use')) || (isModuleEnabled('knowledge') && (userStore.hasPermission('knowledge:use') || canShowSearch.value))))
+// 分组内菜单 path（定制层 hideMenus 把整组藏空时，分组标签/分隔线一并消失）
+const CORE_MENU_PATHS = ['/editor', '/collab', '/generation', '/knowledge', '/search']
+const REVIEW_MENU_PATHS = ['/proofread', '/compare', '/plagiarism']
+const ADMIN_MENU_PATHS = ['/settings', '/log-management', '/ai-config', '/search-debug', '/openapi-manage', '/prompt-templates', '/search-terms', '/knowledge-base', '/classification-dict', '/format-templates']
+
+const showCoreGroup = computed(() => !isCollapsed.value && CORE_MENU_PATHS.some(menuVisible) && ((isModuleEnabled('editor') && userStore.hasPermission('doc:edit')) || (isModuleEnabled('ai') && userStore.hasPermission('generation:use')) || (isModuleEnabled('collab') && userStore.hasPermission('collab:use')) || (isModuleEnabled('knowledge') && (userStore.hasPermission('knowledge:use') || canShowSearch.value))))
 // 文档审查分组：校对/比对属编辑器，查重属知识库
-const showReviewGroup = computed(() => !isCollapsed.value && ((isModuleEnabled('ai') && userStore.hasPermission('proofread:use')) || (isModuleEnabled('editor') && userStore.hasPermission('compare:use')) || (isModuleEnabled('knowledge') && userStore.hasPermission('plagiarism:use'))))
+const showReviewGroup = computed(() => !isCollapsed.value && REVIEW_MENU_PATHS.some(menuVisible) && ((isModuleEnabled('ai') && userStore.hasPermission('proofread:use')) || (isModuleEnabled('editor') && userStore.hasPermission('compare:use')) || (isModuleEnabled('knowledge') && userStore.hasPermission('plagiarism:use'))))
 // 系统管理分组：core 管理项恒显，编辑器/知识库管理项按模块开关
-const showAdminGroup = computed(() => userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage', 'log:view', 'ai:config']) || (isModuleEnabled('ai') && userStore.hasPermission('prompt:manage')) || (isModuleEnabled('editor') && userStore.hasPermission('format_template:manage')) || (isModuleEnabled('knowledge') && (userStore.hasPermission('classification:manage') || canShowKnowledgeAdminGroup.value)))
+const showAdminGroup = computed(() => ADMIN_MENU_PATHS.some(menuVisible) && (userStore.hasAnyPermission(['system:manage', 'user:manage', 'role:manage', 'log:view', 'ai:config']) || (isModuleEnabled('ai') && userStore.hasPermission('prompt:manage')) || (isModuleEnabled('editor') && userStore.hasPermission('format_template:manage')) || (isModuleEnabled('knowledge') && (userStore.hasPermission('classification:manage') || canShowKnowledgeAdminGroup.value))))
 
 // ── 路由预热：全部页面路由都是懒加载 chunk，登录后首次点击菜单要现下代码
 //（内网下秒级卡顿、点菜单无反馈）。菜单 li 上落 data-route，DOM 即菜单可见性

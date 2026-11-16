@@ -17,4 +17,11 @@ export * as generationApi from './api/modules/generation'
 export * as commentApi from './api/modules/comment'
 export * as aiChatApi from './api/modules/aiChat'
 export * as fontEcho from './utils/fontEcho'
-export { configureEditorWatermark, useEditorWatermark, configureEditorComponents, editorComponent } from './composables/editorRuntime'
+export {
+  configureEditorWatermark,
+  useEditorWatermark,
+  configureEditorComponents,
+  editorComponent,
+  configureEditorCurrentUser,
+  editorCurrentUser,
+} from './composables/editorRuntime'

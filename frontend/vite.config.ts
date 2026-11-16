@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import legacy from '@vitejs/plugin-legacy'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolveEdition } from './editions.config'
 
@@ -10,6 +11,15 @@ export default defineConfig(({ mode }) => {
   // 使未启用模块的 dynamic import 被 Rollup 死代码消除（对应 chunk 与重依赖不进产物）
   const edition = resolveEdition(mode, env)
   const modules = edition.modules.split(',').map((s) => s.trim())
+  // 应用薄壳（apps/<name>，见 apps/README.md）：VITE_APP 指定时只构建该壳入口，
+  // 产物目录加 -app-<name> 后缀；未指定时与既往完全一致（默认入口 + 表值产物目录），
+  // 现有构建矩阵与部署三线零感知。跨平台注入经 scripts/build-app.mjs（npm script
+  // 无法在 Windows cmd 下带内联环境变量）
+  const appName = process.env.VITE_APP?.trim() || ''
+  const appEntry = appName ? fileURLToPath(new URL(`./apps/${appName}/index.html`, import.meta.url)) : ''
+  if (appName && !existsSync(appEntry)) {
+    throw new Error(`apps/${appName}/index.html 不存在——按 apps/README.md 建壳后再构建`)
+  }
   // SSE 代理调优：忽略后端未启动时的连接错误 + 流式响应不缓冲（/api 与 /aiga/api 共用）
   const tuneSseProxy = (proxy: any) => {
     proxy.on('error', (err: any) => {
@@ -46,6 +56,7 @@ export default defineConfig(({ mode }) => {
       __ENABLE_COS__: JSON.stringify(modules.includes('cos')),
       __ENABLE_DOCASSIST__: JSON.stringify(modules.includes('docassist')),
       __EDITION__: JSON.stringify({
+        name: edition.name,
         brand: edition.brand,
         layout: edition.layout,
         variant: edition.variant,
@@ -85,7 +96,9 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2015',
       cssTarget: 'chrome61',
-      outDir: edition.outDir,
+      outDir: appName ? `${edition.outDir}-app-${appName}` : edition.outDir,
+      // 薄壳入口：仅 VITE_APP 构建时生效；默认构建不设 input（vite 缺省=index.html）
+      ...(appEntry ? { rollupOptions: { input: { [appName]: appEntry } } } : {}),
     },
     server: {
       host: true, // 监听 0.0.0.0，允许同网段通过局域网 IP 访问

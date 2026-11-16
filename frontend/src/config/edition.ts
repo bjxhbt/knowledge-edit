@@ -4,6 +4,8 @@
  * `import.meta.env.MODE` 白名单数组，现统一读本表。
  */
 export interface EditionRuntime {
+  /** edition 名（= vite mode 名，定制层 customizations/editions.ts 按它登记版本定制） */
+  name: string
   /** 品牌 id（branding 内置品牌表键） */
   brand: string
   /** 布局风格缺省 */

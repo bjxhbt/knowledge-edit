@@ -4,6 +4,7 @@ import { iamEnabled, redirectToOauthAuth } from '../config/iam'
 import { cosEnabled, getCosLoginUrl } from '../config/cos'
 import { useUserStore } from '../stores/user'
 import { editorEnabled, aiEnabled, collabEnabled, knowledgeEnabled, openapiEnabled, iamAuthEnabled, ssoAuthEnabled, cosAuthEnabled, docassistEnabled } from '../config/modules'
+import { editionHome } from '../customizations/registry'
 import { routeProgressDone, routeProgressStart } from '../utils/routeProgress'
 
 // ── 顶层独立路由（无 Layout 壳） ──────────────────────────────────
@@ -329,12 +330,14 @@ const router = createRouter({
     {
       path: '/',
       component: () => import('../layouts/Layout.vue'),
-      redirect: '/management',
+      // 首页可被定制层覆盖（customizations/editions.ts 的 home）；函数式重定向在
+      // 导航期求值，登记先后不影响结果。权限不足回跳仍固定 /management（见守卫）
+      redirect: () => editionHome(),
       meta: { requiresAuth: true },
       children: layoutChildren,
     },
     // 全局兜底：未知路径不再白屏，回首页（未登录者由守卫按既有规则引导）
-    { path: '/:pathMatch(.*)*', redirect: '/management' },
+    { path: '/:pathMatch(.*)*', redirect: () => editionHome() },
   ],
 })
 

@@ -239,3 +239,13 @@ docker/dockerMIT/.env
 docker/dockerMIT/.env.xhbt2
 docker/dockerMIT/images/
 deploy-package/
+
+# ============================================================================
+# 内部 npm registry（docker/registry/，Verdaccio）运行数据——不入库
+# ============================================================================
+docker/registry/storage/
+docker/registry/plugins/
+docker/registry/conf/htpasswd
+
+# 应用薄壳构建产物（<outDir>-app-<name>，见 frontend/apps/README.md）
+frontend/*-app-*/

@@ -19,5 +19,5 @@
       "@zhishu/sheet/*": ["./packages/sheet/src/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "src/**/*.d.ts", "packages/**/*.ts", "packages/**/*.vue", "packages/**/*.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "src/**/*.d.ts", "packages/**/*.ts", "packages/**/*.vue", "packages/**/*.d.ts", "apps/**/*.ts", "apps/**/*.vue", "editions.config.ts"]
 }

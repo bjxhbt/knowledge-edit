@@ -1,8 +1,10 @@
 {
   "name": "@zhishu/editor",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
+  "files": [
+    "src"
+  ],
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",

@@ -1,4 +1,6 @@
 import { edition } from '../config/edition'
+import { resolveCustomization } from '../customizations/registry'
+import { resolveLayoutPreset } from '../layouts/presets'
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 
@@ -8,9 +10,12 @@ export type PortalVariant = 'kjb' | 'xtjs'
 const STORAGE_KEY_STYLE = '__ui_layout_style'
 const STORAGE_KEY_VARIANT = '__ui_layout_variant'
 
-// portal 风格与变体来自 editions 表（科慧通正式线 portal + 新1 kjb / 新2 xtjs）
-const ENV_DEFAULT: LayoutStyle = edition.layout
-const ENV_VARIANT: PortalVariant = edition.variant
+// portal 风格与变体来自 editions 表（科慧通正式线 portal + 新1 kjb / 新2 xtjs）；
+// 定制层 layoutPreset 优先（customizations/editions.ts 登记，未登记预设回退表值）
+const presetId = resolveCustomization().layoutPreset
+const preset = presetId ? resolveLayoutPreset(presetId) : null
+const ENV_DEFAULT: LayoutStyle = preset?.layout ?? edition.layout
+const ENV_VARIANT: PortalVariant = preset?.variant ?? edition.variant
 
 // favicon 随布局风格 + 变体切换。
 // 路径必须拼 BASE_URL：站点挂在子路径下时，根绝对路径 /favicon.svg

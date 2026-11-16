@@ -69,6 +69,17 @@ export default tseslint.config(
     },
   },
 
+  // Node 构建脚本（scripts/*.mjs：薄壳构建/registry 发布）用 Node 全局，
+  // 其余代码面向浏览器（globals.browser）
+  {
+    files: ['scripts/**'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+
   // 忽略目录
   {
     ignores: ['dist/**', 'node_modules/**', '.venv/**'],

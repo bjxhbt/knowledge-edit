@@ -1,3 +1,4 @@
+import { edition } from './edition'
 /**
  * 新2（协同办公 / COS）伪单点配置 —— 环境开关 + 登录页地址
  *
@@ -9,11 +10,8 @@
  * 代码不落具体主机名。与新1 SSO（ssoEnabled，仅 production）互斥，互不影响。
  */
 
-/** 新2 启用的构建模式（工作网 + 开发环境） */
-const COS_ENABLED_MODES = ['production2', 'development2']
-
-/** 当前环境是否启用新2集成 */
-export const cosEnabled = COS_ENABLED_MODES.includes(import.meta.env.MODE)
+/** 当前环境是否启用新2集成（editions 表） */
+export const cosEnabled = edition.cos
 
 /** 新2登录页地址（未登录 / 会话失效时跳转目标；cos 模式构建必须配置 VITE_COS_LOGIN_URL） */
 export function getCosLoginUrl(): string {

@@ -1,3 +1,4 @@
+import { edition } from '../config/edition'
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 
@@ -7,11 +8,9 @@ export type PortalVariant = 'kjb' | 'xtjs'
 const STORAGE_KEY_STYLE = '__ui_layout_style'
 const STORAGE_KEY_VARIANT = '__ui_layout_variant'
 
-// portal 风格：production / production2 / development2；其余（development/test）= classic
-const ENV_DEFAULT: LayoutStyle = import.meta.env.MODE === 'production' || import.meta.env.MODE === 'production2' || import.meta.env.MODE === 'development2' ? 'portal' : 'classic'
-
-// 变体：production2 / development2 = 协同办公新2(xtjs)；其余 = 主门户新1(kjb)
-const ENV_VARIANT: PortalVariant = import.meta.env.MODE === 'production2' || import.meta.env.MODE === 'development2' ? 'xtjs' : 'kjb'
+// portal 风格与变体来自 editions 表（科慧通正式线 portal + 新1 kjb / 新2 xtjs）
+const ENV_DEFAULT: LayoutStyle = edition.layout
+const ENV_VARIANT: PortalVariant = edition.variant
 
 // favicon 随布局风格 + 变体切换。
 // 路径必须拼 BASE_URL：站点挂在子路径下时，根绝对路径 /favicon.svg

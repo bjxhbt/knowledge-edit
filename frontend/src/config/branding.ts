@@ -1,3 +1,4 @@
+import { edition } from './edition'
 import { readonly, shallowRef } from 'vue'
 
 export interface BrandPalette {
@@ -71,9 +72,7 @@ const BUILTIN_BRANDS: Record<string, BrandDefinition> = {
 function modeBrandId(): string {
   const configured = import.meta.env.VITE_TENANT_ID?.trim()
   if (configured) return configured
-  if (import.meta.env.MODE === 'production2' || import.meta.env.MODE === 'development2') return 'xtjs'
-  if (import.meta.env.MODE === 'production') return 'kjb'
-  return 'default'
+  return edition.brand
 }
 
 function isHexColor(value: string): boolean {

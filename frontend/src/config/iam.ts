@@ -4,12 +4,11 @@
  * client_id / redirect_uri 配置只在后端（AUTH_CENTER_BASE / OAUTH2_* 环境变量），
  * 前端只按模式白名单启用；与 config/sso.ts（新1）、config/cos.ts（新2）互斥。
  */
+import { edition } from './edition'
 import axios from 'axios'
 
-const IAM_ENABLED_MODES = ['xhbt1']
-
 /** 当前环境是否启用认证中心 OAuth 登录（未登录自动跳授权） */
-export const iamEnabled = IAM_ENABLED_MODES.includes(import.meta.env.MODE)
+export const iamEnabled = edition.iam
 
 /** 取当前前端的 base 路径，确保以 '/' 结尾 */
 function getBase(): string {

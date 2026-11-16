@@ -4,22 +4,20 @@
  * SSO 端点/client_id 配置只在后端，前端不存；授权地址通过后端接口获取。
  * redirect_uri 用当前 origin 动态拼，登录页（发起授权）与回调页（换 token）必须一致。
  */
+import { edition } from './edition'
 import axios from 'axios'
 
 // SSO 开放环境白名单：仅新1(production)——部署环境自动跳单点登录。
 // 本地(development)/测试(test)不开 SSO，走本地登录页，便于用本地账号登录开发联调；
 // 新2(production2/development2)走协同办公 cos 路径（见 config/cos.ts），与本开关互斥。
-const SSO_ENABLED_MODES = ['production']
-
-/** 当前环境是否开放 SSO（仅按构建模式白名单，配置全在后端） */
-export const ssoEnabled = SSO_ENABLED_MODES.includes(import.meta.env.MODE)
+/** 当前环境是否开放 SSO（editions 表，配置全在后端） */
+export const ssoEnabled = edition.sso
 
 // 登录页「单点登录」入口按钮的显示环境：部署(production) + 本地(development)。
 // 与 ssoEnabled（未登录时自动跳 SSO，仅 production）区分——本地不自动跳、但保留手动入口，
 // 方便本地用账号密码登录联调，也能手测新1单点流程。
-const SSO_ENTRY_MODES = ['development', 'production']
 /** 登录页是否显示「单点登录」入口按钮 */
-export const ssoEntryEnabled = SSO_ENTRY_MODES.includes(import.meta.env.MODE)
+export const ssoEntryEnabled = edition.ssoEntry
 
 /** 取当前前端的 base 路径，确保以 '/' 结尾 */
 function getBase(): string {

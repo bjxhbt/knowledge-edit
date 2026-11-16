@@ -130,9 +130,10 @@ settings = Settings()
 
 
 def module_enabled(name: str) -> bool:
-    """判断业务模块是否启用。core 能力不在此开关控制，恒可用。"""
-    enabled = {m.strip() for m in settings.ENABLED_MODULES.split(",") if m.strip()}
-    return name in enabled
+    """判断业务模块是否启用（兼容转发）——权威实现在 app/core/modules.py。"""
+    from app.core.modules import module_enabled as _impl
+
+    return _impl(name)
 
 
 # ChromaDB 集合名（统一入口）

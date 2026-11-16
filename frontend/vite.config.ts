@@ -2,21 +2,14 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import legacy from '@vitejs/plugin-legacy'
 import { fileURLToPath } from 'node:url'
-
-// 各环境构建产物目录名（同机并存时区分；URL 仍统一走 VITE_BASE 前缀，nginx 用 alias 映射到不同物理目录）
-const OUT_DIR_BY_MODE: Record<string, string> = {
-  production: 'kht-prod',
-  production2: 'kht-prod2',
-  xhbt1: 'kht-xhbt1',
-  community: 'dist',
-  xhbt2: 'dist-xhbt2',
-}
+import { resolveEdition } from './editions.config'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   // 业务模块编译期开关：把 VITE_MODULES 拆成布尔字面量注入 define，
   // 使未启用模块的 dynamic import 被 Rollup 死代码消除（对应 chunk 与重依赖不进产物）
-  const modules = (env.VITE_MODULES || 'editor,ai,collab,knowledge,openapi,iam,sso,cos,docassist').split(',').map((s) => s.trim())
+  const edition = resolveEdition(mode, env)
+  const modules = edition.modules.split(',').map((s) => s.trim())
   // SSE 代理调优：忽略后端未启动时的连接错误 + 流式响应不缓冲（/api 与 /aiga/api 共用）
   const tuneSseProxy = (proxy: any) => {
     proxy.on('error', (err: any) => {
@@ -33,7 +26,7 @@ export default defineConfig(({ mode }) => {
   // xhbt1 模式（VITE_BASE=/kht/）：剥掉 /kht 前缀转发，模拟部署 nginx 的上下文路径行为
   const stripKht = (p: string) => p.replace(/^\/kht/, '')
   return {
-    base: env.VITE_BASE || '/',
+    base: edition.base,
     // workspace 底座包：别名直指包源码（源码包无构建步骤，规避 node_modules
     // symlink 与 optimizeDeps 的歧义）；tsconfig paths 同步此映射
     resolve: {
@@ -52,6 +45,18 @@ export default defineConfig(({ mode }) => {
       __ENABLE_SSO__: JSON.stringify(modules.includes('sso')),
       __ENABLE_COS__: JSON.stringify(modules.includes('cos')),
       __ENABLE_DOCASSIST__: JSON.stringify(modules.includes('docassist')),
+      __EDITION__: JSON.stringify({
+        brand: edition.brand,
+        layout: edition.layout,
+        variant: edition.variant,
+        favicon: edition.favicon,
+        title: edition.title,
+        sso: edition.sso,
+        ssoEntry: edition.ssoEntry,
+        iam: edition.iam,
+        cos: edition.cos,
+        adminOnlyTheme: edition.adminOnlyTheme,
+      }),
     },
     plugins: [
       vue(),
@@ -69,14 +74,8 @@ export default defineConfig(({ mode }) => {
           const baseRaw = env.VITE_BASE || '/'
           const base = baseRaw.endsWith('/') ? baseRaw : baseRaw + '/'
           const favByExt = (href: string) => ({ href, type: href.endsWith('.png') ? 'image/png' : href.endsWith('.ico') ? 'image/x-icon' : 'image/svg+xml' })
-          const fav = env.VITE_APP_FAVICON?.trim()
-            ? favByExt(env.VITE_APP_FAVICON.trim())
-            : mode === 'production'
-              ? favByExt('favicon-portal.ico')
-              : mode === 'production2' || mode === 'development2'
-                ? favByExt('favicon-xtjs.ico')
-                : favByExt('favicon.svg')
-          const title = (env.VITE_APP_TITLE || '').trim() || '信恒知枢'
+          const fav = favByExt(edition.favicon)
+          const title = edition.title
           return html
             .replace(/<link\s+rel="icon"[^>]*>/, `<link rel="icon" type="${fav.type}" href="${base}${fav.href}" />`)
             .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
@@ -86,7 +85,7 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2015',
       cssTarget: 'chrome61',
-      outDir: OUT_DIR_BY_MODE[mode] || 'kht',
+      outDir: edition.outDir,
     },
     server: {
       host: true, // 监听 0.0.0.0，允许同网段通过局域网 IP 访问

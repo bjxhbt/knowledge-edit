@@ -1,3 +1,4 @@
+import { edition } from './edition'
 import { readonly, shallowRef } from 'vue'
 import { applyBrand } from './branding'
 
@@ -123,8 +124,7 @@ const DARK_STORAGE_KEY = 'gov-dark-mode'
  * 主题切换入口权限：科慧通 prod1（production）/ prod2（production2）正式环境
  * 仍限超管使用，其余环境（本地开发 / 协同开发 / xhbt1 等）全员放开。
  */
-const THEME_ADMIN_ONLY_MODES = ['production', 'production2']
-export const themeSwitchAdminOnly = THEME_ADMIN_ONLY_MODES.includes(import.meta.env.MODE)
+export const themeSwitchAdminOnly = edition.adminOnlyTheme
 
 const activeTheme = shallowRef<string>(DEFAULT_THEME)
 /** 暗黑模式独立开关（叠加层），与配色主题互不干扰 */

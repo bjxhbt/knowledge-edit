@@ -5,6 +5,7 @@ import { cosEnabled, getCosLoginUrl } from '../config/cos'
 import { useUserStore } from '../stores/user'
 import { editorEnabled, aiEnabled, collabEnabled, knowledgeEnabled, openapiEnabled, iamAuthEnabled, ssoAuthEnabled, cosAuthEnabled, docassistEnabled } from '../config/modules'
 import { editionHome } from '../customizations/registry'
+import { loadWatermarkOnce } from '../composables/useWatermark'
 import { routeProgressDone, routeProgressStart } from '../utils/routeProgress'
 
 // ── 顶层独立路由（无 Layout 壳） ──────────────────────────────────
@@ -423,8 +424,13 @@ router.beforeEach(async (to, _from, next) => {
 })
 
 // 导航收尾（含加载出错）：进度条走到头并淡出；守卫 next(其它路径) 造成的
-// 中断会立刻跟着新一轮 beforeEach 的 start，此处收尾被其取消，不会闪断
-router.afterEach(() => routeProgressDone())
+// 中断会立刻跟着新一轮 beforeEach 的 start，此处收尾被其取消，不会闪断。
+// 水印惰性补拉：登录页启动时匿名跳过了拉取，SPA 登录成功后的首次导航在此
+// 补上（幂等，已加载/嵌入路径内部直接返回）
+router.afterEach(() => {
+  routeProgressDone()
+  loadWatermarkOnce()
+})
 router.onError(() => routeProgressDone())
 
 export default router

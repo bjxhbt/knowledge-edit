@@ -82,7 +82,9 @@ export default defineConfig(({ mode }) => {
       {
         name: 'brand-by-mode',
         transformIndexHtml(html) {
-          const baseRaw = env.VITE_BASE || '/'
+          // base 取 editions 表值（F3 后 VITE_BASE env 已退役为覆盖逃生门，构建环境
+          // 通常不设——此前误读 env 致 favicon 丢前缀，非根路径部署下图标 404）
+          const baseRaw = edition.base
           const base = baseRaw.endsWith('/') ? baseRaw : baseRaw + '/'
           const favByExt = (href: string) => ({ href, type: href.endsWith('.png') ? 'image/png' : href.endsWith('.ico') ? 'image/x-icon' : 'image/svg+xml' })
           const fav = favByExt(edition.favicon)

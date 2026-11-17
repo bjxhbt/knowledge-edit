@@ -319,7 +319,7 @@ const knowledgeChildRoutes = [
 const layoutChildren = [...coreChildRoutes, ...(editorEnabled ? editorChildRoutes : []), ...(aiEnabled ? aiChildRoutes : []), ...(collabEnabled ? collabChildRoutes : []), ...(knowledgeEnabled ? knowledgeChildRoutes : []), ...(openapiEnabled ? openapiChildRoutes : [])]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.VITE_BASE || '/'),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     ...coreTopLevelRoutes,
     ...(ssoAuthEnabled ? ssoTopLevelRoutes : []),
@@ -376,7 +376,7 @@ router.beforeEach(async (to, _from, next) => {
     if (ssoEnabled) {
       // 登录后原样回到目标页（含全部查询参数——文档中台落地页的
       // externalId/fileToken 等跳转参数不能在登录环节丢失）
-      stashSsoReturnUrl(`${window.location.origin}${(import.meta.env.VITE_BASE || '/').replace(/\/$/, '')}${to.fullPath}`)
+      stashSsoReturnUrl(`${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${to.fullPath}`)
       redirectToSsoAuth()
       next(false) // 中止 SPA 导航，交给 redirectToSsoAuth 把页面跳到单点授权
       return
@@ -384,7 +384,7 @@ router.beforeEach(async (to, _from, next) => {
     if (iamEnabled) {
       // 同新1：先暂存回跳地址再跳授权（自动路径不经过登录页，没人替它暂存），
       // OAuthSuccess 换到登录态后 popSsoReturnUrl() 原样回跳目标页
-      stashSsoReturnUrl(`${window.location.origin}${(import.meta.env.VITE_BASE || '/').replace(/\/$/, '')}${to.fullPath}`)
+      stashSsoReturnUrl(`${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${to.fullPath}`)
       redirectToOauthAuth()
       next(false) // 中止 SPA 导航，交给 redirectToOauthAuth 把页面跳到认证中心
       return

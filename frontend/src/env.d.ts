@@ -1,7 +1,6 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
-  readonly VITE_BASE?: string
   readonly VITE_TENANT_ID?: string
   readonly VITE_WEBSOCKET_URL?: string
   readonly VITE_COLLAB_AI_ENABLED?: string

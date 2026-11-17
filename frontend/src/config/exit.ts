@@ -11,7 +11,7 @@
 import { getCosLoginUrl } from './cos'
 import { STORAGE_KEYS } from './storage'
 
-const BASE = import.meta.env.VITE_BASE || '/'
+const BASE = import.meta.env.BASE_URL
 
 export function getExitTarget(loginType: string): string {
   if (loginType === 'sso' || loginType === 'oauth') {

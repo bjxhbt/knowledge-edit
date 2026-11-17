@@ -371,7 +371,7 @@ export function suggestClassification(data: { title: string; full_content: strin
 
 /** 下载批量导入模板 */
 export function downloadImportTemplate() {
-  const base = import.meta.env.VITE_BASE || '/'
+  const base = import.meta.env.BASE_URL
   window.open(`${base}api/v1/articles/import/template`, '_blank')
 }
 

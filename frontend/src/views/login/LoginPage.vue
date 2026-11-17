@@ -209,7 +209,7 @@ async function handleSso() {
   // 登录参数保留（文档中台落地页等带参直达页）：跳授权前暂存回跳地址（仅站内相对路径）
   const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : ''
   if (redirect && redirect.startsWith('/') && !redirect.startsWith('//')) {
-    stashSsoReturnUrl(`${window.location.origin}${(import.meta.env.VITE_BASE || '/').replace(/\/$/, '')}${redirect}`)
+    stashSsoReturnUrl(`${window.location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}${redirect}`)
   }
   if (iamEnabled) {
     await redirectToOauthAuth()

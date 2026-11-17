@@ -5,7 +5,7 @@ import { getCosLoginUrl } from '../config/cos'
 import { isEmbedPath } from '../config/embed'
 import { STORAGE_KEYS } from '../config/storage'
 
-const BASE = import.meta.env.VITE_BASE || '/'
+const BASE = import.meta.env.BASE_URL
 
 // 防止多个并发 401 重复触发跳转（第一个决定目标，后续忽略）
 let isHandling401 = false

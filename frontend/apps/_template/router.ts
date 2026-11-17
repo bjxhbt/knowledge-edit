@@ -4,7 +4,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 // 模块开关面向全量应用）。需要登录态时参考主壳守卫（waitBootstrapAuth + sso/iam/cos
 // 分支 + 权限点校验，见 src/router/index.ts）按需拷贝适合本壳的部分。
 const router = createRouter({
-  history: createWebHistory(import.meta.env.VITE_BASE || '/'),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
       path: '/',

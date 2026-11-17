@@ -12,7 +12,7 @@ export const iamEnabled = edition.iam
 
 /** 取当前前端的 base 路径，确保以 '/' 结尾 */
 function getBase(): string {
-  const raw = import.meta.env.VITE_BASE || '/'
+  const raw = import.meta.env.BASE_URL
   return raw.endsWith('/') ? raw : raw + '/'
 }
 

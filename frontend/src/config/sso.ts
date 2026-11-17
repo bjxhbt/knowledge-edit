@@ -21,7 +21,7 @@ export const ssoEntryEnabled = edition.ssoEntry
 
 /** 取当前前端的 base 路径，确保以 '/' 结尾 */
 function getBase(): string {
-  const raw = import.meta.env.VITE_BASE || '/'
+  const raw = import.meta.env.BASE_URL
   return raw.endsWith('/') ? raw : raw + '/'
 }
 
@@ -78,7 +78,7 @@ export function popSsoReturnUrl(): string | null {
   // 暂存的是带 base 前缀的浏览器地址（如 /app/docassist/edit?...），而
   // router.push/replace 吃的是剥掉 base 的路由路径（写 history 时才补回 base）；
   // 不剥会因多出站点前缀匹配不到路由，落进 catch-all 兜底被甩到 /management
-  const base = (import.meta.env.VITE_BASE || '/').replace(/\/$/, '')
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   if (base && raw.startsWith(`${base}/`)) return raw.slice(base.length) || '/'
   return raw
 }

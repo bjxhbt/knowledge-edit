@@ -17,25 +17,20 @@ const preset = presetId ? resolveLayoutPreset(presetId) : null
 const ENV_DEFAULT: LayoutStyle = preset?.layout ?? edition.layout
 const ENV_VARIANT: PortalVariant = preset?.variant ?? edition.variant
 
-// favicon 随布局风格 + 变体切换。
-// 路径必须拼 BASE_URL：站点挂在子路径下时，根绝对路径 /favicon.svg
-// 会 404（index.html 里的初始链接由 Vite 插件按 base 改写，但会被本函数的
-// immediate watch 覆写掉——覆写路径同样要带 base，否则页签图标丢失）
+// favicon：editions 表的 favicon 是唯一事实源（index.html 由 vite 插件按它烤入）；
+// 本函数只在 dev 切换布局风格时跟着换图标，生产态不再覆写。
+// 历史坑：此前非 portal 一律硬编码 favicon.svg，把表里配的
+// zhiedit-logo-32.png 覆写成四角星；portal 变体也改走表值，仅当表值缺省时回退。
+// 路径必须拼 BASE_URL：站点挂子路径时根绝对路径会 404。
 function applyFavicon(layout: LayoutStyle, variant: PortalVariant) {
   const base = import.meta.env.BASE_URL || '/'
   const assetUrl = (name: string) => `${base.replace(/\/$/, '')}/${name}`
   const link = document.querySelector<HTMLLinkElement>("link[rel~='icon']")
   if (!link) return
-  if (layout !== 'portal') {
-    link.type = 'image/svg+xml'
-    link.href = assetUrl('favicon.svg')
-  } else if (variant === 'xtjs') {
-    link.type = 'image/x-icon'
-    link.href = assetUrl('favicon-xtjs.ico')
-  } else {
-    link.type = 'image/x-icon'
-    link.href = assetUrl('favicon-portal.ico')
-  }
+  // dev 三态循环需要区分图标，才按布局推导；非 dev 环境直接锁 editions 表值
+  const name = import.meta.env.DEV ? (layout !== 'portal' ? 'favicon.svg' : variant === 'xtjs' ? 'favicon-xtjs.ico' : 'favicon-portal.ico') : edition.favicon
+  link.type = name.endsWith('.png') ? 'image/png' : name.endsWith('.ico') ? 'image/x-icon' : 'image/svg+xml'
+  link.href = assetUrl(name)
 }
 
 export const useUiStore = defineStore('ui', () => {

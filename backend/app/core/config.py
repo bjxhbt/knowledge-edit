@@ -24,6 +24,9 @@ class Settings(BaseSettings):
 
     # ── 体验版（在线演示站）：注册制 + 配额 + 体验角色，仅演示部署开启 ──
     TRIAL_MODE: bool = False
+    # 注册通道独立开关（2026-11-19）：体验版切认证中心登录后关闭自助注册，
+    # 但保留配额/验证码/置灰锁（仍由 TRIAL_MODE 驱动）——注册是唯一被解耦的能力
+    TRIAL_REGISTER_ENABLED: bool = True
     TRIAL_QUOTA_AI: int = 10        # AI 调用（生成/改写/校对/问答合计）每账号
     TRIAL_QUOTA_DOC: int = 5        # 文档创建每账号
     TRIAL_QUOTA_SHEET: int = 5      # 表格创建每账号

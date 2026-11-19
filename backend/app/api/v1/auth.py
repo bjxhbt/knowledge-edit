@@ -377,8 +377,12 @@ async def trial_stats(
 
 @router.get("/register/status")
 async def register_status():
-    """体验版注册开放状态（登录页据此显隐注册入口；未开体验模式的部署恒 false）。"""
-    return {"enabled": bool(settings.TRIAL_MODE)}
+    """体验版注册开放状态（登录页据此显隐注册入口）。
+
+    双闸：TRIAL_MODE（体验能力总开关）+ TRIAL_REGISTER_ENABLED（注册通道独立
+    开关——切认证中心登录的部署关注册但保留配额/验证码/置灰锁）。
+    """
+    return {"enabled": bool(settings.TRIAL_MODE and settings.TRIAL_REGISTER_ENABLED)}
 
 
 @router.get("/check-username")
@@ -402,7 +406,7 @@ async def trial_register(body: TrialRegisterRequest, request: Request, db: Async
     from app.core.permissions import TRIAL_ROLE_CODE
     from app.models.role import Role
 
-    if not settings.TRIAL_MODE:
+    if not settings.TRIAL_MODE or not settings.TRIAL_REGISTER_ENABLED:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="未开放注册")
     if len(body.password) < 8:
         raise HTTPException(status_code=status.HTTP_422_UNAUTHORIZED, detail="密码长度至少 8 位")

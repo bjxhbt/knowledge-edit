@@ -88,11 +88,14 @@ export const EDITIONS: Record<string, EditionDef> = {
     outDir: 'dist',
   },
   xhbt2: {
-    modules: 'editor,ai,collab,knowledge',
+    // iam：认证中心 OAuth 登录（2026-11-19 切换：未登录自动跳授权中心，
+    // 自助注册经 TRIAL_REGISTER_ENABLED=false 关闭，配额/验证码/置灰锁保留）
+    modules: 'editor,ai,collab,knowledge,iam',
     base: '/knowledge-edit/',
     outDir: 'dist-xhbt2',
     title: '信恒知枢·文档',
     favicon: 'zhiedit-logo-32.png',
+    iam: true,
   },
   test: {},
 

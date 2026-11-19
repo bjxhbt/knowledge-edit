@@ -90,8 +90,10 @@ export const EDITIONS: Record<string, EditionDef> = {
   xhbt2: {
     // iam：认证中心 OAuth 登录（2026-11-19 切换：未登录自动跳授权中心，
     // 自助注册经 TRIAL_REGISTER_ENABLED=false 关闭，配额/验证码/置灰锁保留）
+    // 2026-11-20 前缀随容器名再更名 demo-knowledge-edit（对齐 demo-knowledge-auth；
+    // knowledge-edit 名字预留给企业版）
     modules: 'editor,ai,collab,knowledge,iam',
-    base: '/knowledge-edit/',
+    base: '/demo-knowledge-edit/',
     outDir: 'dist-xhbt2',
     title: '信恒知枢·文档',
     favicon: 'zhiedit-logo-32.png',
